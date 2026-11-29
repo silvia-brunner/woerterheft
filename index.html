@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Wörterheft</title>
+<meta name="description" content="Wörter hören, schreiben und vergleichen – ein Übungsheft für Diktatwörter.">
+<meta name="theme-color" content="#1f4fb8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Wörterheft">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Schriften lokal (SIL Open Font License, siehe fonts/OFL-*.txt) – funktioniert offline und ohne Google */
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka.woff2) format("woff2")}
+/* VOICE: freundlich, ruhig, nicht kindisch – für ein 11-jähriges Kind, das selbstständig übt
+   IDEA: ein Schweizer Schulheft – blauer Umschlag, linierte Seite mit rotem Rand
+   PICTURE: die Übungsseite selbst: grosser Lautsprecher-Knopf, eine Schreiblinie, markierte Buchstaben
+   COLOUR and TYPE: Heftblau, Papierweiss, Leuchtstift-Gelb; Fredoka für Titel, Atkinson Hyperlegible (gut lesbar) für alles andere
+   LAYOUT: eine Spalte, Übung zuoberst, Wortliste und Einstellungen im zweiten Reiter */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6edfa,#0a1124);--cover:light-dark(#1f4fb8,#132a63);--paper:light-dark(#fff,#141f3d);
+--ink:light-dark(#14203a,#eaf0fd);--muted:light-dark(#566381,#a5b2d3);--rule:light-dark(#cfdcf6,#26386a);
+--margin:light-dark(#e45760,#e2707a);--mark:#ffcd3c;--good:light-dark(#18764a,#63d69c);--bad:light-dark(#c22c38,#ff8089);--line:light-dark(#d9e2f4,#2a3966)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--cover);color:#fff;padding:22px max(5vw,16px) 0}
+.hin{max-width:760px;margin:0 auto}
+h1{font:600 clamp(30px,6vw,44px)/1.05 Fredoka,system-ui,sans-serif;margin:0 0 4px}
+.sub{margin:0 0 18px;opacity:.85;font-size:16px}
+.tabs{display:flex;gap:6px}
+.tabs button{font:inherit;font-weight:700;border:0;border-radius:12px 12px 0 0;padding:12px 18px;min-height:48px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:20px max(4vw,12px) 48px}
+.page{background:var(--paper);border-radius:18px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(10,30,80,.45);padding:22px 22px 26px 44px;position:relative;overflow:hidden;
+background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 32px,transparent 32px),repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px)}
+.page+.page{margin-top:18px}
+h2{font:600 24px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 12px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--rule);background:var(--paper)}
+.dots i.ok{background:var(--good);border-color:var(--good)}.dots i.no{background:var(--bad);border-color:var(--bad)}.dots i.now{border-color:var(--ink)}
+.listen{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.big{width:96px;height:96px;border-radius:50%;border:0;background:var(--mark);color:#1b1400;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 0 #d9a514;transition:transform .12s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #d9a514}
+.big svg{width:46px;height:46px}
+.hint{color:var(--muted);font-size:16px;margin:0}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid var(--cover);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--cover);color:#fff}
+:root:not([data-theme=light]) .btn{border-color:light-dark(var(--cover),#6f8fe0)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.write{margin:22px 0 12px}
+.write input{width:100%;font:700 clamp(28px,7vw,40px)/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:3px solid var(--cover);padding:6px 4px;letter-spacing:.02em}
+.write input::placeholder{color:var(--rule);font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;display:none}
+.fb.show{display:block}
+.fb.good{background:color-mix(in srgb,var(--good) 14%,transparent)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 11%,transparent)}
+.fb b.t{font:600 22px/1.2 Fredoka,system-ui,sans-serif;display:block;margin-bottom:6px}
+.fb.good b.t{color:var(--good)}.fb.bad b.t{color:var(--bad)}
+.word{font-size:clamp(26px,6vw,34px);font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere}
+.word .m{background:var(--mark);color:#1b1400;border-radius:4px;padding:0 1px}
+.word .x{color:var(--bad);text-decoration:line-through}
+.small{font-size:15px;color:var(--muted)}
+.end{text-align:center;padding:12px 0}
+.end .score{font:600 clamp(40px,10vw,64px)/1 Fredoka,system-ui,sans-serif;color:var(--cover);margin:10px 0}
+:root:not([data-theme=light]) .end .score{color:light-dark(var(--cover),#8fb0ff)}
+label{font-weight:700;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:220px;font:17px/36px "Atkinson Hyperlegible",system-ui,sans-serif;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:0 10px}
+select,input[type=range]{font:16px inherit;width:100%;max-width:340px;min-height:44px}
+select{background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font:600 30px/1 Fredoka,system-ui,sans-serif}
+.stats span{font-size:14px;color:var(--muted)}
+ul.wl{list-style:none;margin:0;padding:0}
+ul.wl li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+ul.wl .w{flex:1;font-weight:700;overflow-wrap:anywhere}
+ul.wl .w small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.pips{display:flex;gap:3px;flex:none}.pips i{width:10px;height:10px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--good)}
+.ic{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.warn{background:color-mix(in srgb,var(--mark) 30%,transparent);border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 14px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+[hidden]{display:none!important}
+@media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.big{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <h1>Mein Wörterheft</h1>
+  <p class="sub">Hören, schreiben, vergleichen. Schwierige Wörter kommen öfter dran.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-ueben" aria-selected="true">Üben</button>
+    <button role="tab" id="t-woerter" aria-selected="false">Wörter &amp; Fortschritt</button>
+  </div>
+</div></header>
+
+<main>
+<section id="v-ueben">
+  <div class="page" id="practice"></div>
+</section>
+
+<section id="v-woerter" hidden>
+  <div class="page">
+    <h2>Fortschritt</h2>
+    <div class="stats" id="stats"></div>
+    <ul class="wl" id="wl"></ul>
+  </div>
+  <div class="page">
+    <h2>Wörter bearbeiten</h2>
+    <p class="warn" id="samplenote">Das sind Beispielwörter. Ersetzt sie durch die Wörter, die das Kind falsch geschrieben hat.</p>
+    <label for="ta">Ein Wort pro Zeile. Wer möchte, kann nach einem senkrechten Strich einen Beispielsatz anfügen – hilfreich bei Wörtern wie «das/dass» oder «wieder/wider».</label>
+    <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <p class="small">Beispiel: <b>dass | Ich glaube, dass es regnet.</b> – Ein «ß» wird automatisch zu «ss» (Schweizer Schreibweise).</p>
+    <div class="row"><button class="btn pri" id="saveW">Liste speichern</button><span class="small" id="saved"></span></div>
+  </div>
+  <div class="page">
+    <h2>Stimme</h2>
+    <label for="voice">Stimme</label>
+    <select id="voice"></select>
+    <p class="small" id="novoice" hidden>Keine deutsche Stimme gefunden. Auf Android: Einstellungen › Bedienungshilfen › Text-in-Sprache-Ausgabe › Sprachdaten für Deutsch installieren.</p>
+    <label for="rate" style="margin-top:14px">Tempo: <span id="rateV"></span></label>
+    <input type="range" id="rate" min="0.5" max="1.2" step="0.05">
+    <div class="row" style="margin-top:10px"><button class="btn" id="testV">Stimme testen</button></div>
+    <details>
+      <summary>Sicherung &amp; Zurücksetzen</summary>
+      <p class="small">Die Wörter und der Fortschritt sind nur in diesem Browser auf diesem Gerät gespeichert. Mit einer Sicherung lassen sie sich auf ein anderes Gerät übertragen.</p>
+      <div class="row"><button class="btn" id="copyB">Sicherung kopieren</button><span class="small" id="copyMsg"></span></div>
+      <label for="restore" style="margin-top:12px">Sicherung einfügen</label>
+      <textarea id="restore" style="min-height:90px" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="restB">Sicherung laden</button><button class="btn" id="resetB">Fortschritt zurücksetzen</button><span class="small" id="restMsg"></span></div>
+    </details>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const KEY='woerterheft-v1', MASTER=4, PER=10;
+const SAMPLE=[['wieder','Ich komme morgen wieder.'],['ziemlich',''],['vielleicht',''],['nämlich',''],['plötzlich',''],['Fahrrad','Mein Fahrrad ist blau.'],['endlich',''],['dass','Ich weiss, dass du recht hast.'],['gefährlich',''],['Maschine','']];
+const mk=(w,s)=>({w,s:s||'',lvl:0,ok:0,bad:0,last:0});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.words))return d}catch(e){}
+  return{words:SAMPLE.map(([w,s])=>mk(w,s)),sample:true,rate:0.85,voice:''}}
+let st=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+/* ---------- Sprache ---------- */
+const synth=window.speechSynthesis||null;let voices=[];
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^de/i.test(v.lang));renderVoices()}
+function pickVoice(){return voices.find(v=>v.voiceURI===st.voice)||voices.find(v=>/de.CH/i.test(v.lang))||voices.find(v=>/de.DE/i.test(v.lang))||voices[0]}
+function say(parts,rate){if(!synth)return;synth.cancel();const v=pickVoice();
+  parts.filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'de-DE';if(v)u.voice=v;u.rate=rate||st.rate;synth.speak(u)})}
+function renderVoices(){const sel=$('voice');const cur=pickVoice();
+  sel.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}"${cur&&v.voiceURI===cur.voiceURI?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option>Standardstimme</option>';
+  $('novoice').hidden=voices.length>0}
+if(synth){loadVoices();synth.addEventListener?.('voiceschanged',loadVoices);setTimeout(loadVoices,800)}
+
+/* ---------- Vergleich ---------- */
+function align(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const ma=new Array(n).fill(false),mb=new Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){ma[i]=mb[j]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+  return[ma,mb]}
+function marked(typed,correct){const a=[...typed],b=[...correct];const[ma,mb]=align(a,b);
+  return{t:a.map((c,i)=>ma[i]?esc(c):`<span class="x">${esc(c)}</span>`).join(''),c:b.map((c,i)=>mb[i]?esc(c):`<span class="m">${esc(c)}</span>`).join('')}}
+const clean=s=>s.trim().replace(/\s+/g,' ');
+
+/* ---------- Übungsrunde ---------- */
+let ses=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newSession(){
+  const ws=st.words.map((w,i)=>({w,i}));
+  const learn=ws.filter(o=>o.w.lvl<MASTER).sort((a,b)=>a.w.lvl-b.w.lvl||a.w.last-b.w.last).slice(0,PER);
+  const rev=ws.filter(o=>o.w.lvl>=MASTER).sort((a,b)=>a.w.last-b.w.last).slice(0,learn.length>=PER?2:Math.max(2,PER-learn.length));
+  const q=shuffle([...learn,...rev].map(o=>o.i));
+  ses={q:q.map(i=>({i,retry:false})),pos:0,res:q.map(()=>null),first:q.length,phase:'start'};
+}
+function cur(){return ses.q[ses.pos]}
+function speakCur(slow){const it=st.words[cur().i];say([it.w,it.s,it.s?it.w:''],slow?Math.max(0.5,st.rate-0.3):st.rate)}
+
+function renderPractice(){
+  const P=$('practice');
+  if(!st.words.length){P.innerHTML=`<h2>Noch keine Wörter</h2><p>Tragt im Reiter «Wörter &amp; Fortschritt» die Wörter ein, die das Kind üben soll.</p><button class="btn pri" id="goW">Wörter eintragen</button>`;$('goW').onclick=()=>tab('woerter');return}
+  if(!ses)newSession();
+  const dots=ses.res.map((r,k)=>`<i class="${r===true?'ok':r===false?'no':''}${k===Math.min(ses.pos,ses.first-1)&&ses.phase!=='end'&&!cur()?.retry?' now':''}"></i>`).join('');
+  if(ses.phase==='start'){
+    P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${ses.first} Wörter. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p>${st.sample?'<p class="small">Gerade sind Beispielwörter eingetragen.</p>':''}<button class="btn pri" id="go">Los geht’s</button>`;
+    $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};return}
+  if(ses.phase==='end'){
+    const ok=ses.res.filter(r=>r===true).length;
+    P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p><button class="btn pri" id="again">Neue Runde</button></div>`;
+    $('again').onclick=()=>{newSession();ses.phase='ask';renderPractice();speakCur()};return}
+  const it=st.words[cur().i];
+  P.innerHTML=`<div class="dots" aria-label="Fortschritt der Runde">${dots}</div>
+  <div class="listen"><button class="big" id="play" aria-label="Wort anhören">${SPK}</button>
+    <div><button class="btn" id="slow">Langsam</button><p class="hint" style="margin-top:6px">${cur().retry?'Dieses Wort kommt nochmal.':'Tippe auf den Lautsprecher, so oft du willst.'}</p></div></div>
+  <div class="write"><input id="inp" aria-label="Hier schreiben" placeholder="${ses.phase==='fix'?'Jetzt richtig abschreiben':'Hier schreiben'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+  <div class="row"><button class="btn pri" id="act">${ses.phase==='done'?'Weiter':'Prüfen'}</button></div>
+  <div class="fb" id="fb"></div>`;
+  $('play').onclick=()=>speakCur();$('slow').onclick=()=>speakCur(true);
+  const inp=$('inp');
+  if(ses.phase==='fix'||ses.phase==='done')showFb();
+  if(ses.phase==='done'){inp.value=ses.lastTyped||'';inp.readOnly=true}
+  $('act').onclick=act;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act()}});
+  inp.focus({preventScroll:true});
+}
+function showFb(){const fb=$('fb');const it=st.words[cur().i];
+  if(ses.fb==='good'){fb.className='fb show good';fb.innerHTML=`<b class="t">Richtig!</b><div class="word">${esc(it.w)}</div>`}
+  else if(ses.fb==='fixed'){fb.className='fb show good';fb.innerHTML=`<b class="t">Gut abgeschrieben.</b><p class="small" style="margin:0">Das Wort kommt später nochmal.</p>`}
+  else{const m=marked(ses.wrong,it.w);const caseOnly=ses.wrong.toLowerCase()===it.w.toLowerCase();
+    fb.className='fb show bad';fb.innerHTML=`<b class="t">Fast!</b><div class="small">Du hast geschrieben:</div><div class="word">${m.t||'–'}</div><div class="small" style="margin-top:8px">Richtig ist:</div><div class="word">${m.c}</div><p style="margin:10px 0 0">${caseOnly?'Achte auf die Gross- und Kleinschreibung. ':'Die gelben Buchstaben sind die schwierigen Stellen. '}Schreib das Wort jetzt einmal richtig ab.</p>`}}
+function act(){
+  const it=st.words[cur().i],inp=$('inp'),v=clean(inp.value).replace(/ß/g,'ss');
+  if(ses.phase==='done'){next();return}
+  if(!v){inp.focus();return}
+  if(ses.phase==='ask'){
+    const ok=v===it.w,c=cur();
+    if(!c.retry){ses.res[ses.pos]=ok;it.last=Date.now();
+      if(ok){it.lvl++;it.ok++}else{it.lvl=0;it.bad++;}
+      if(st.sample&&ses.pos===0){} save()}
+    if(ok){ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
+    else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
+  }else if(ses.phase==='fix'){
+    if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;if(!cur().retry)ses.q.push({i:cur().i,retry:true});renderPractice()}
+    else{inp.value='';inp.placeholder='Schau genau hin und versuch es nochmal';inp.focus()}
+  }
+}
+function next(){ses.pos++;ses.fb=null;ses.wrong='';
+  if(ses.pos>=ses.q.length){ses.phase='end';renderPractice();refreshList();return}
+  ses.phase='ask';renderPractice();speakCur()}
+
+/* ---------- Wortliste ---------- */
+function refreshList(){
+  const n=st.words.length,m=st.words.filter(w=>w.lvl>=MASTER).length;
+  $('stats').innerHTML=`<div><b>${n}</b><span>Wörter</span></div><div><b>${m}</b><span>sitzen</span></div><div><b>${n-m}</b><span>in Arbeit</span></div>`;
+  const order=st.words.map((w,i)=>({w,i})).sort((a,b)=>a.w.lvl-b.w.lvl||b.w.bad-a.w.bad);
+  $('wl').innerHTML=order.map(({w,i})=>`<li><button class="ic" data-say="${i}" aria-label="${esc(w.w)} anhören">${SPK}</button><span class="w">${esc(w.w)}<small>${w.lvl>=MASTER?'sitzt':w.ok+w.bad?`${w.ok}× richtig, ${w.bad}× falsch`:'noch nicht geübt'}</small></span><span class="pips" title="${Math.min(w.lvl,MASTER)} von ${MASTER}">${[0,1,2,3].map(k=>`<i class="${w.lvl>k?'on':''}"></i>`).join('')}</span><button class="ic" data-del="${i}" aria-label="${esc(w.w)} löschen">${DEL}</button></li>`).join('')||'<li class="small">Noch keine Wörter.</li>';
+  $('ta').value=st.words.map(w=>w.s?`${w.w} | ${w.s}`:w.w).join('\n');
+  $('samplenote').hidden=!st.sample;
+  $('rate').value=st.rate;$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal';
+}
+$('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),d=e.target.closest('[data-del]');
+  if(s){const w=st.words[+s.dataset.say];say([w.w,w.s])}
+  if(d){st.words.splice(+d.dataset.del,1);st.sample=false;save();ses=null;refreshList();renderPractice()}});
+$('saveW').onclick=()=>{
+  const old=new Map(st.words.map(w=>[w.w,w]));const seen=new Set();const out=[];
+  for(const line of $('ta').value.split('\n')){const[w0,...rest]=line.split('|');const w=clean(w0||'').replace(/ß/g,'ss');if(!w||seen.has(w))continue;seen.add(w);
+    const s=clean(rest.join('|')).replace(/ß/g,'ss');const o=old.get(w)||mk(w,s);o.s=s;out.push(o)}
+  st.words=out;st.sample=false;save();ses=null;refreshList();renderPractice();
+  $('saved').textContent=`Gespeichert: ${out.length} Wörter.`;setTimeout(()=>$('saved').textContent='',3000)};
+$('voice').onchange=e=>{st.voice=e.target.value;save()};
+$('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal'};
+$('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
+$('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({words:st.words}));$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=JSON.stringify({words:st.words});$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
+$('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);if(!Array.isArray(d.words))throw 0;
+  st.words=d.words.filter(w=>w&&typeof w.w==='string').map(w=>({...mk(String(w.w),String(w.s||'')),lvl:+w.lvl||0,ok:+w.ok||0,bad:+w.bad||0,last:+w.last||0}));
+  st.sample=false;save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
+let armed=false;
+$('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
+  st.words.forEach(w=>{w.lvl=0;w.ok=0;w.bad=0;w.last=0});save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt.'};
+
+/* ---------- Reiter ---------- */
+function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}if(n==='woerter')refreshList()}
+$('t-ueben').onclick=()=>tab('ueben');$('t-woerter').onclick=()=>tab('woerter');
+
+renderVoices();refreshList();renderPractice();
+
+/* ---------- Offline & Speicher ---------- */
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script>
+</body>
+</html>
