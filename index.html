@@ -120,6 +120,21 @@ ul.pl .bar i{display:block;height:100%;background:var(--bad);border-radius:5px}
 ul.pl p{margin:4px 0 0}
 ul.pl .ex{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700}
 ul.pl .ex s{color:var(--bad);font-weight:400}
+.lvls{display:grid;gap:10px;margin:16px 0;max-width:360px}
+.lvls .btn{font-size:19px;min-height:56px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--bg);margin:4px 0 6px}
+.seg button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:8px 14px;min-height:44px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-checked=true]{background:var(--cover);color:#fff}
+em.tag{font-style:normal;font-size:12px;font-weight:700;background:var(--bg);color:var(--muted);border-radius:6px;padding:1px 6px;vertical-align:2px}
+ul.tl{list-style:none;margin:10px 0 0;padding:0}
+ul.tl li{border-bottom:1px solid var(--line);padding:6px 0}
+label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;margin:0;cursor:pointer}
+label.chk input{width:22px;height:22px;accent-color:var(--cover)}
+ul.tl details{margin:0 0 4px 32px}ul.tl summary{min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
+.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer}
+.chip.off{color:var(--muted);text-decoration:line-through;background:var(--bg)}
+.lnk{font:inherit;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
 [hidden]{display:none!important}
 @media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}}
@@ -144,6 +159,7 @@ ul.pl .ex s{color:var(--bad);font-weight:400}
   <div class="page">
     <h2>Fortschritt</h2>
     <div class="stats" id="stats"></div>
+    <p class="small" id="poolInfo"></p>
     <ul class="wl" id="wl"></ul>
   </div>
   <div class="page">
@@ -153,12 +169,15 @@ ul.pl .ex s{color:var(--bad);font-weight:400}
     <p class="small" id="strong" hidden></p>
   </div>
   <div class="page">
-    <h2>Wörter bearbeiten</h2>
-    <p class="warn" id="samplenote">Das sind Beispielwörter. Ersetzt sie durch die Wörter, die das Kind falsch geschrieben hat.</p>
-    <label for="ta">Ein Wort pro Zeile. Wer möchte, kann nach einem senkrechten Strich einen Beispielsatz anfügen – hilfreich bei Wörtern wie «das/dass» oder «wieder/wider».</label>
+    <h2>Meine Wörter</h2>
+    <label for="ta">Eigene Wörter, zum Beispiel die Wörterliste fürs nächste Diktat. Sie kommen öfter dran als die eingebauten Wörter. Ein Wort pro Zeile; nach einem senkrechten Strich darf ein Beispielsatz folgen – hilfreich bei Wörtern wie «das/dass».</label>
     <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
-    <p class="small">Beispiel: <b>dass | Ich glaube, dass es regnet.</b> – Ein «ß» wird automatisch zu «ss» (Schweizer Schreibweise).</p>
+    <p class="small">Beispiel: <b>dass | Ich glaube, dass es regnet.</b> – Ein «ß» wird automatisch zu «ss» (Schweizer Schreibweise). Vor einem Diktat lässt sich beim Üben «Nur meine Wörter» wählen.</p>
     <div class="row"><button class="btn pri" id="saveW">Liste speichern</button><span class="small" id="saved"></span></div>
+  </div>
+  <div class="page">
+    <h2>Eingebaute Wörter</h2>
+    <div id="builtin"></div>
   </div>
   <div class="page">
     <h2>Stimme &amp; Tastatur</h2>
@@ -193,26 +212,68 @@ ul.pl .ex s{color:var(--bad);font-weight:400}
 <script src="analyse.js"></script>
 <script>
 {
-const KEY='woerterheft-v1', MASTER=4, PER=10;
-const SAMPLE=[['wieder','Ich komme morgen wieder.'],['ziemlich',''],['vielleicht',''],['nämlich',''],['plötzlich',''],['Fahrrad','Mein Fahrrad ist blau.'],['endlich',''],['dass','Ich weiss, dass du recht hast.'],['gefährlich',''],['Maschine','']];
-const mk=(w,s)=>({w,s:s||'',lvl:0,ok:0,bad:0,last:0});
+const KEY='woerterheft-v2', KEY_V1='woerterheft-v1', MASTER=4, PER=10;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
 
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.words))return d}catch(e){}
-  return{words:SAMPLE.map(([w,s])=>mk(w,s)),sample:true,rate:0.85,voice:''}}
-let st=load();st.stats=st.stats||{};
+/* ---------- Gespeicherte Daten (Version 2) ----------
+   own:   eigene Wörter [{w,s}]
+   prog:  Fortschritt pro Wort (eingebaute und eigene) {lvl,ok,bad,last,wrongs}
+   stats: Fehlerstatistik pro Rechtschreibmuster (analyse.js)
+   level: Klassenstufe 1–3 für die eingebaute Liste · mode: 'mix' (alle) oder 'own' (nur eigene)
+   offTags/offWords: ausgeschaltete Muster und Wörter der eingebauten Liste
+   Die Daten der Version 1 bleiben unter ihrem alten Schlüssel unangetastet liegen. */
+const fresh=()=>({v:2,own:[],prog:{},stats:{},level:null,mode:'mix',offTags:[],offWords:[],rate:0.85,voice:'',kbd:'auto'});
+const num=x=>+x||0;
+const cleanProg=p=>({lvl:num(p.lvl),ok:num(p.ok),bad:num(p.bad),last:num(p.last),...(Array.isArray(p.wrongs)&&p.wrongs.length?{wrongs:p.wrongs.map(String).slice(0,3)}:{})});
+function fromV1(d){  // Version 1: {words:[{w,s,lvl,ok,bad,last,wrongs}], sample, stats, rate, voice, kbd}
+  const s=fresh();
+  for(const w of d.words||[]){if(!w||typeof w.w!=='string')continue;
+    if(!d.sample)s.own.push({w:w.w,s:String(w.s||'')});
+    if(num(w.ok)+num(w.bad)>0)s.prog[w.w]=cleanProg(w)}
+  if(d.stats&&typeof d.stats==='object')s.stats=d.stats;
+  for(const k of['rate','voice','kbd'])if(d[k]!=null)s[k]=d[k];
+  return s}
+function fromV2(d){const s={...fresh(),...d};
+  s.own=(Array.isArray(d.own)?d.own:[]).filter(o=>o&&typeof o.w==='string').map(o=>({w:o.w,s:String(o.s||'')}));
+  s.prog={};for(const[w,p]of Object.entries(d.prog||{}))if(p&&typeof p==='object')s.prog[w]=cleanProg(p);
+  s.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
+  s.level=[1,2,3].includes(d.level)?d.level:null;s.mode=d.mode==='own'?'own':'mix';
+  s.offTags=Array.isArray(d.offTags)?d.offTags.map(String):[];s.offWords=Array.isArray(d.offWords)?d.offWords.map(String):[];
+  return s}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===2)return fromV2(d)}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem(KEY_V1));if(d&&Array.isArray(d.words))return fromV1(d)}catch(e){}
+  return fresh()}
+let st=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+save();
+const prog=w=>st.prog[w]||(st.prog[w]={lvl:0,ok:0,bad:0,last:0});
+const seen=w=>{const p=st.prog[w];return!!p&&p.ok+p.bad>0};
 
-/* ---------- Muster je Wort (eingebaute Liste, sonst automatisch erkannt) ---------- */
+/* ---------- Eingebaute Wortliste und Muster je Wort ---------- */
 const A=window.Analyse||null;
-let BUILTIN=new Map(),TAGINFO={};
-fetch('words/de-ch.json').then(r=>r.json()).then(d=>{BUILTIN=new Map(d.words.map(e=>[e.w,e]));TAGINFO=d.meta.tags;
-  if(!$('v-woerter').hidden)refreshList()}).catch(()=>{});
+let BUILTIN=new Map(),TAGINFO={},LEVELS={},builtinState='loading';
+fetch('words/de-ch.json').then(r=>r.json()).then(d=>{
+  BUILTIN=new Map(d.words.map(e=>[e.w,e]));TAGINFO=d.meta.tags;LEVELS=d.meta.levels;builtinState='ok';
+}).catch(()=>{builtinState='failed'}).finally(()=>{
+  if(!ses||ses.phase==='start'){ses=null;renderPractice()}
+  if(!$('v-woerter').hidden)refreshList()});
 const tagsFor=w=>BUILTIN.get(w)?.tags||(A?A.tagWord(w):[]);
 const tagLabel=t=>t==='other'?'andere Stellen':TAGINFO[t]?.label||t;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const ownMap=()=>new Map(st.own.map(o=>[o.w,o]));
+/* Wort mit Beispielsatz: ein eigener Satz hat Vorrang vor dem eingebauten */
+function info(w){const o=ownMap().get(w),b=BUILTIN.get(w);return{w,s:o?.s||b?.s||'',own:!!o,lvl:b?.lvl||0}}
+/* Alle Wörter, die gerade geübt werden können */
+function pool(){
+  const out=new Map(),offT=new Set(st.offTags),offW=new Set(st.offWords);
+  if(st.mode!=='own')for(const e of BUILTIN.values()){
+    if(e.lvl>(st.level||1)||offW.has(e.w)||e.tags.some(t=>offT.has(t.t)))continue;
+    out.set(e.w,{w:e.w,own:false,lvl:e.lvl})}
+  for(const o of st.own)out.set(o.w,{w:o.w,own:true,lvl:BUILTIN.get(o.w)?.lvl||0});
+  return[...out.values()]}
 
 /* ---------- Sprache ---------- */
 const synth=window.speechSynthesis||null;let voices=[];
@@ -238,15 +299,29 @@ const clean=s=>s.trim().replace(/\s+/g,' ');
 /* ---------- Übungsrunde ---------- */
 let ses=null;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Zusammenstellung einer Runde (einfache Regeln; ein Wiederholungsplan nach FSRS folgt mit #3):
+   1. Wörter in Arbeit (schon geübt, noch nicht sicher) – die unsichersten zuerst
+   2. ein paar sichere Wörter zur Wiederholung
+   3. neue Wörter, zufällig gewichtet: eigene Wörter, die gewählte Stufe und Wörter mit
+      Mustern, die gerade Mühe machen (#2), kommen eher dran */
+function weakness(w){if(!A)return 0;let m=0;
+  for(const t of tagsFor(w)){const s=st.stats[t.t];if(s&&s.n>=3)m=Math.max(m,A.Stats.rate(s))}return m}
+function pickWeighted(items,weight,n){const out=[],rest=items.map(x=>({x,wt:weight(x)}));
+  while(out.length<n&&rest.length){let r=Math.random()*rest.reduce((a,b)=>a+b.wt,0),k=0;
+    while(k<rest.length-1&&(r-=rest[k].wt)>0)k++;out.push(rest.splice(k,1)[0].x)}return out}
 function newSession(){
-  const ws=st.words.map((w,i)=>({w,i}));
-  const learn=ws.filter(o=>o.w.lvl<MASTER).sort((a,b)=>a.w.lvl-b.w.lvl||a.w.last-b.w.last).slice(0,PER);
-  const rev=ws.filter(o=>o.w.lvl>=MASTER).sort((a,b)=>a.w.last-b.w.last).slice(0,learn.length>=PER?2:Math.max(2,PER-learn.length));
-  const q=shuffle([...learn,...rev].map(o=>o.i));
-  ses={q:q.map(i=>({i,retry:false})),pos:0,res:q.map(()=>null),first:q.length,phase:'start',typed:''};
+  const P=pool(),p=w=>st.prog[w];
+  const inWork=P.filter(x=>seen(x.w)&&p(x.w).lvl<MASTER).sort((a,b)=>p(a.w).lvl-p(b.w).lvl||p(a.w).last-p(b.w).last);
+  const sure=P.filter(x=>seen(x.w)&&p(x.w).lvl>=MASTER).sort((a,b)=>p(a.w).last-p(b.w).last);
+  const unseen=P.filter(x=>!seen(x.w));
+  const work=inWork.slice(0,unseen.length?6:PER);
+  const rev=sure.slice(0,Math.max(2,PER-work.length-unseen.length));
+  const neu=pickWeighted(unseen,x=>(x.own?4:1)*(x.lvl===st.level?2:1)*(1+3*weakness(x.w)),PER-work.length-Math.min(rev.length,2));
+  const q=shuffle([...work,...neu,...rev].slice(0,PER).map(x=>x.w));
+  ses={q:q.map(w=>({w,retry:false})),pos:0,res:q.map(()=>null),first:q.length,phase:'start',typed:''};
 }
 function cur(){return ses.q[ses.pos]}
-function speakCur(slow){const it=st.words[cur().i];say([it.w,it.s,it.s?it.w:''],slow?Math.max(0.5,st.rate-0.3):st.rate)}
+function speakCur(slow){const it=info(cur().w);say([it.w,it.s,it.s?it.w:''],slow?Math.max(0.5,st.rate-0.3):st.rate)}
 
 /* ---------- Eigene Tastatur ----------
    Auf Handy und Tablet schlägt die Gerätetastatur oft das richtige Wort vor. Darum zeigt die App
@@ -299,18 +374,36 @@ function keepAboveKbd(el){if(!el||$('kbd').hidden)return;
 
 function renderPractice(){
   const P=$('practice');
-  if(!st.words.length){P.innerHTML=`<h2>Noch keine Wörter</h2><p>Tragt im Reiter «Wörter &amp; Fortschritt» die Wörter ein, die das Kind üben soll.</p><button class="btn pri" id="goW">Wörter eintragen</button>`;$('goW').onclick=()=>tab('woerter');return}
+  const idle=!ses||ses.phase==='start';
+  // Erster Start: Klassenstufe wählen
+  if(idle&&!st.level&&st.mode!=='own'){kbdShow();
+    P.innerHTML=`<h2>Willkommen!</h2><p>In welche Klasse gehst du? Danach geht es gleich los.</p>
+      <div class="lvls">${[1,2,3].map(l=>`<button class="btn" data-lvl="${l}">${esc(LEVELS[l]||['','3./4. Klasse','5./6. Klasse','ab 7. Klasse'][l])}</button>`).join('')}</div>
+      <p class="small">Das lässt sich später unter «Wörter &amp; Fortschritt» ändern.</p>`;
+    P.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{st.level=+b.dataset.lvl;save();ses=null;renderPractice()});
+    maybeApply();return}
+  if(idle&&builtinState==='loading'&&st.mode!=='own'){kbdShow();P.innerHTML='<h2>Einen Moment …</h2><p>Die Wörter werden geladen.</p>';return}
   if(!ses)newSession();
+  if(!ses.first){kbdShow();
+    P.innerHTML=st.mode==='own'
+      ?`<h2>Noch keine eigenen Wörter</h2><p>Tragt unter «Wörter &amp; Fortschritt» › «Meine Wörter» die Wörter ein, die geübt werden sollen – oder übt mit allen Wörtern.</p><div class="row"><button class="btn pri" id="goW">Wörter eintragen</button><button class="btn" id="goMix">Alle Wörter üben</button></div>`
+      :`<h2>Keine Wörter gefunden</h2><p>${builtinState==='failed'?'Die eingebaute Wortliste konnte nicht geladen werden. Bitte mit Internet erneut öffnen.':'Alle Muster oder Wörter sind ausgeschaltet.'}</p><button class="btn pri" id="goW">Zu den Wörtern</button>`;
+    $('goW').onclick=()=>tab('woerter');if($('goMix'))$('goMix').onclick=()=>{st.mode='mix';save();ses=null;renderPractice()};
+    maybeApply();return}
   const dots=ses.res.map((r,k)=>`<i class="${r===true?'ok':r===false?'no':''}${k===Math.min(ses.pos,ses.first-1)&&ses.phase!=='end'&&!cur()?.retry?' now':''}"></i>`).join('');
   kbdShow();
   if(ses.phase==='start'){
-    P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${ses.first} Wörter. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p>${st.sample?'<p class="small">Gerade sind Beispielwörter eingetragen.</p>':''}<button class="btn pri" id="go">Los geht’s</button>`;
+    const modes=st.own.length?`<div class="seg" role="radiogroup" aria-label="Welche Wörter?">
+        <button role="radio" aria-checked="${st.mode!=='own'}" data-mode="mix">Alle Wörter</button>
+        <button role="radio" aria-checked="${st.mode==='own'}" data-mode="own">Nur meine Wörter (${st.own.length})</button></div>`:'';
+    P.innerHTML=`<h2>Bereit?</h2>${modes}<p>Du hörst ${ses.first} Wörter. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
+    P.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(st.mode===b.dataset.mode)return;st.mode=b.dataset.mode;save();ses=null;renderPractice()});
     $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
     P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p><button class="btn pri" id="again">Neue Runde</button></div>`;
     $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();ses.phase='ask';renderPractice();speakCur()};return}
-  const it=st.words[cur().i],own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
+  const it=info(cur().w),own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
   const write=own
     ?`<div class="write"><div id="inp" class="typed${ses.phase==='done'?' ro':''}" role="textbox" aria-readonly="true" aria-label="Hier schreiben" data-ph="${ph}"><span class="tx"></span><span class="caret"></span></div></div>`
     :`<div class="write"><input id="inp" aria-label="Hier schreiben" placeholder="${ph}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>`;
@@ -335,27 +428,27 @@ function renderPractice(){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act()}});
   inp.focus({preventScroll:true});
 }
-function showFb(){const fb=$('fb');const it=st.words[cur().i];
+function showFb(){const fb=$('fb');const it=info(cur().w);
   if(ses.fb==='good'){fb.className='fb show good';fb.innerHTML=`<b class="t">Richtig!</b><div class="word">${esc(it.w)}</div>`}
   else if(ses.fb==='fixed'){fb.className='fb show good';fb.innerHTML=`<b class="t">Gut abgeschrieben.</b><p class="small" style="margin:0">Das Wort kommt später nochmal.</p>`}
   else{const m=marked(ses.wrong,it.w);const caseOnly=ses.wrong.toLowerCase()===it.w.toLowerCase();
     fb.className='fb show bad';fb.innerHTML=`<b class="t">Fast!</b><div class="small">Du hast geschrieben:</div><div class="word">${m.t||'–'}</div><div class="small" style="margin-top:8px">Richtig ist:</div><div class="word">${m.c}</div><p style="margin:10px 0 0">${caseOnly?'Achte auf die Gross- und Kleinschreibung. ':'Die gelben Buchstaben sind die schwierigen Stellen. '}Schreib das Wort jetzt einmal richtig ab.</p>`}}
 function act(){
-  const it=st.words[cur().i],inp=$('inp'),own=inp.tagName!=='INPUT';
+  const it=info(cur().w),inp=$('inp'),own=inp.tagName!=='INPUT';
   const v=clean(own?ses.typed:inp.value).replace(/ß/g,'ss');
   if(ses.phase==='done'){next();return}
   if(!v){if(!own)inp.focus();return}
   ses.typed='';kb.shift=false;
   if(ses.phase==='ask'){
     const ok=v===it.w,c=cur();
-    if(!c.retry){ses.res[ses.pos]=ok;it.last=Date.now();
-      if(ok){it.lvl++;it.ok++}else{it.lvl=0;it.bad++;it.wrongs=[v,...(it.wrongs||[]).filter(x=>x!==v)].slice(0,3)}
+    if(!c.retry){ses.res[ses.pos]=ok;const p=prog(it.w);p.last=Date.now();
+      if(ok){p.lvl++;p.ok++}else{p.lvl=0;p.bad++;p.wrongs=[v,...(p.wrongs||[]).filter(x=>x!==v)].slice(0,3)}
       if(A)A.Stats.record(st.stats,A.analyse(v,it.w,tagsFor(it.w)),v,it.w);
       save()}
     if(ok){ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
     else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
   }else if(ses.phase==='fix'){
-    if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;if(!cur().retry)ses.q.push({i:cur().i,retry:true});renderPractice()}
+    if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;if(!cur().retry)ses.q.push({w:cur().w,retry:true});renderPractice()}
     else if(own){inp.dataset.ph='Schau genau hin und versuch es nochmal';typedRender()}
     else{inp.value='';inp.placeholder='Schau genau hin und versuch es nochmal';inp.focus()}
   }
@@ -377,39 +470,78 @@ function renderProblems(){
   const strong=Object.entries(st.stats).filter(([t,s])=>t!=='other'&&s.n>=3&&A.Stats.rate(s)<0.2).map(([t])=>tagLabel(t));
   $('strong').hidden=!strong.length;$('strong').textContent=strong.length?'Sitzt schon gut: '+strong.join(', ')+'.':''}
 
-/* ---------- Wortliste ---------- */
+/* ---------- Wortliste und Einstellungen ---------- */
+const resetIfIdle=()=>{if(!ses||ses.phase==='start'){ses=null;renderPractice()}};
 function refreshList(){
-  const n=st.words.length,m=st.words.filter(w=>w.lvl>=MASTER).length;
-  $('stats').innerHTML=`<div><b>${n}</b><span>Wörter</span></div><div><b>${m}</b><span>sitzen</span></div><div><b>${n-m}</b><span>in Arbeit</span></div>`;
-  const order=st.words.map((w,i)=>({w,i})).sort((a,b)=>a.w.lvl-b.w.lvl||b.w.bad-a.w.bad);
-  $('wl').innerHTML=order.map(({w,i})=>`<li><button class="ic" data-say="${i}" aria-label="${esc(w.w)} anhören">${SPK}</button><span class="w">${esc(w.w)}<small>${w.lvl>=MASTER?'sitzt':w.ok+w.bad?`${w.ok}× richtig, ${w.bad}× falsch`:'noch nicht geübt'}${w.wrongs?.length&&w.lvl<MASTER?` · zuletzt: ${w.wrongs.map(esc).join(', ')}`:''}</small></span><span class="pips" title="${Math.min(w.lvl,MASTER)} von ${MASTER}">${[0,1,2,3].map(k=>`<i class="${w.lvl>k?'on':''}"></i>`).join('')}</span><button class="ic" data-del="${i}" aria-label="${esc(w.w)} löschen">${DEL}</button></li>`).join('')||'<li class="small">Noch keine Wörter.</li>';
-  renderProblems();
-  $('ta').value=st.words.map(w=>w.s?`${w.w} | ${w.s}`:w.w).join('\n');formDirty=false;
-  $('samplenote').hidden=!st.sample;
+  const P=pool(),inPool=new Set(P.map(x=>x.w)),own=ownMap();
+  const words=[...new Set([...Object.keys(st.prog).filter(seen),...st.own.map(o=>o.w)])];
+  const p=w=>st.prog[w]||{lvl:0,ok:0,bad:0};
+  const m=words.filter(w=>seen(w)&&p(w).lvl>=MASTER).length,practised=words.filter(seen).length;
+  $('stats').innerHTML=`<div><b>${practised}</b><span>geübt</span></div><div><b>${m}</b><span>sitzen</span></div><div><b>${practised-m}</b><span>in Arbeit</span></div>`;
+  $('poolInfo').textContent=st.mode==='own'?`Gerade werden nur die eigenen Wörter geübt (${st.own.length}).`
+    :builtinState==='ok'?`Zur Auswahl stehen gerade ${P.length} Wörter.`:'';
+  const order=words.sort((a,b)=>p(a).lvl-p(b).lvl||p(b).bad-p(a).bad||a.localeCompare(b,'de'));
+  $('wl').innerHTML=order.map(w=>{const x=p(w),o=own.has(w);
+    const note=x.lvl>=MASTER?'sitzt':x.ok+x.bad?`${x.ok}× richtig, ${x.bad}× falsch`:'noch nicht geübt';
+    const last=x.wrongs?.length&&x.lvl<MASTER?` · zuletzt: ${x.wrongs.map(esc).join(', ')}`:'';
+    const off=!inPool.has(w)&&st.mode!=='own'?' · gerade ausgeschaltet':'';
+    return`<li><button class="ic" data-say="${esc(w)}" aria-label="${esc(w)} anhören">${SPK}</button><span class="w">${esc(w)}${o?' <em class="tag">eigenes</em>':''}<small>${note}${last}${off}</small></span><span class="pips" title="${Math.min(x.lvl,MASTER)} von ${MASTER}">${[0,1,2,3].map(k=>`<i class="${x.lvl>k?'on':''}"></i>`).join('')}</span>${o?`<button class="ic" data-del="${esc(w)}" aria-label="${esc(w)} aus meinen Wörtern löschen">${DEL}</button>`:'<span class="ic" aria-hidden="true"></span>'}</li>`}).join('')
+    ||'<li class="small">Noch nichts geübt.</li>';
+  renderProblems();renderBuiltin();
+  $('ta').value=st.own.map(o=>o.s?`${o.w} | ${o.s}`:o.w).join('\n');formDirty=false;
   $('kbdSel').value=st.kbd||'auto';
   $('rate').value=st.rate;$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal';
 }
 $('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),d=e.target.closest('[data-del]');
-  if(s){const w=st.words[+s.dataset.say];say([w.w,w.s])}
-  if(d){st.words.splice(+d.dataset.del,1);st.sample=false;save();ses=null;refreshList();renderPractice()}});
+  if(s){const w=info(s.dataset.say);say([w.w,w.s])}
+  if(d){st.own=st.own.filter(o=>o.w!==d.dataset.del);save();refreshList();resetIfIdle()}});
 $('saveW').onclick=()=>{
-  const old=new Map(st.words.map(w=>[w.w,w]));const seen=new Set();const out=[];
-  for(const line of $('ta').value.split('\n')){const[w0,...rest]=line.split('|');const w=clean(w0||'').replace(/ß/g,'ss');if(!w||seen.has(w))continue;seen.add(w);
-    const s=clean(rest.join('|')).replace(/ß/g,'ss');const o=old.get(w)||mk(w,s);o.s=s;out.push(o)}
-  st.words=out;st.sample=false;save();ses=null;refreshList();renderPractice();
+  const done=new Set(),out=[];
+  for(const line of $('ta').value.split('\n')){const[w0,...rest]=line.split('|');const w=clean(w0||'').replace(/ß/g,'ss');if(!w||done.has(w))continue;done.add(w);
+    out.push({w,s:clean(rest.join('|')).replace(/ß/g,'ss')})}
+  st.own=out;if(!out.length&&st.mode==='own')st.mode='mix';
+  save();refreshList();resetIfIdle();
   $('saved').textContent=`Gespeichert: ${out.length} Wörter.`;setTimeout(()=>$('saved').textContent='',3000)};
+
+/* Eingebaute Wörter: Klassenstufe, Muster und einzelne Wörter ein-/ausschalten */
+function renderBuiltin(){
+  const box=$('builtin');
+  if(builtinState!=='ok'){box.innerHTML=`<p class="small">${builtinState==='loading'?'Wird geladen …':'Die eingebaute Liste konnte nicht geladen werden.'}</p>`;return}
+  const lv=st.level||1,offT=new Set(st.offTags),offW=new Set(st.offWords);
+  const words=[...BUILTIN.values()].filter(e=>e.lvl<=lv);
+  const tags=Object.keys(TAGINFO).map(t=>({t,ws:words.filter(e=>e.tags.some(x=>x.t===t))})).filter(x=>x.ws.length);
+  box.innerHTML=`<label for="lvlSel">Klassenstufe</label>
+    <select id="lvlSel">${[1,2,3].map(l=>`<option value="${l}"${l===lv?' selected':''}>${esc(LEVELS[l]||l)}${l>1?' (mit den Wörtern der Stufen davor)':''}</option>`).join('')}</select>
+    <p class="small">${words.length} Wörter bis zu dieser Stufe. Ausgeschaltete Muster und Wörter kommen beim Üben nicht dran – zum Beispiel, was in der Schule noch nicht behandelt wurde.</p>
+    <ul class="tl">${tags.map(({t,ws})=>`<li><label class="chk"><input type="checkbox" data-tag="${t}"${offT.has(t)?'':' checked'}> <b>${esc(TAGINFO[t].label)}</b> <span class="small">${ws.length} Wörter</span></label>
+      <details data-words="${t}"><summary class="small">Wörter zeigen</summary><div class="chips"></div></details></li>`).join('')}</ul>
+    ${offW.size?`<p class="small">${offW.size} einzelne Wörter ausgeschaltet. <button class="lnk" id="allOn">Alle wieder einschalten</button></p>`:''}`;
+  $('lvlSel').onchange=e=>{st.level=+e.target.value;save();renderBuiltin();resetIfIdle();refreshList()};
+  box.querySelectorAll('[data-tag]').forEach(c=>c.onchange=()=>{
+    st.offTags=c.checked?st.offTags.filter(t=>t!==c.dataset.tag):[...st.offTags,c.dataset.tag];save();resetIfIdle();refreshList()});
+  box.querySelectorAll('details[data-words]').forEach(d=>d.ontoggle=()=>{if(!d.open)return;const t=d.dataset.words;
+    d.querySelector('.chips').innerHTML=words.filter(e=>e.tags.some(x=>x.t===t)).map(e=>`<button class="chip${offW.has(e.w)?' off':''}" data-w="${esc(e.w)}" aria-pressed="${!offW.has(e.w)}">${esc(e.w)}</button>`).join('')});
+  box.onclick=e=>{const c=e.target.closest('.chip');if(c){const w=c.dataset.w,on=st.offWords.includes(w);
+      st.offWords=on?st.offWords.filter(x=>x!==w):[...st.offWords,w];save();c.classList.toggle('off',!on);c.setAttribute('aria-pressed',on);resetIfIdle();return}
+    if(e.target.id==='allOn'){st.offWords=[];save();renderBuiltin();resetIfIdle()}};
+}
+
 $('voice').onchange=e=>{st.voice=e.target.value;save()};
 $('kbdSel').onchange=e=>{st.kbd=e.target.value;save();renderPractice()};
 $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal'};
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
-$('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({words:st.words,stats:st.stats}));$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=JSON.stringify({words:st.words,stats:st.stats});$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
-$('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);if(!Array.isArray(d.words))throw 0;
-  st.words=d.words.filter(w=>w&&typeof w.w==='string').map(w=>({...mk(String(w.w),String(w.s||'')),lvl:+w.lvl||0,ok:+w.ok||0,bad:+w.bad||0,last:+w.last||0,...(Array.isArray(w.wrongs)?{wrongs:w.wrongs.map(String).slice(0,3)}:{})}));
-  st.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
-  st.sample=false;save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
+
+/* Sicherung: Wörter, Fortschritt, Statistik und Auswahl (Stimme und Tastatur gehören zum Gerät) */
+const backup=()=>JSON.stringify({v:2,own:st.own,prog:st.prog,stats:st.stats,level:st.level,mode:st.mode,offTags:st.offTags,offWords:st.offWords});
+$('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=backup();$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
+$('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
+    if(d&&d.v===2)s=fromV2(d);else if(d&&Array.isArray(d.words))s=fromV1(d);else throw 0;
+    for(const k of['rate','voice','kbd'])s[k]=st[k];
+    st=s;save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
+  catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
 let armed=false;
 $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
-  st.words.forEach(w=>{w.lvl=0;w.ok=0;w.bad=0;w.last=0;delete w.wrongs});st.stats={};save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt.'};
+  st.prog={};st.stats={};save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Die eigenen Wörter bleiben.'};
 
 /* ---------- Reiter ---------- */
 function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}if(n==='woerter')refreshList();kbdShow()}
