@@ -1,11 +1,18 @@
-/* Service Worker: speichert die App im Cache, damit sie offline startet.
-   Nach jeder Änderung an einer Datei die VERSION erhöhen – dann holen sich
-   die Geräte beim nächsten Öffnen die neue Version. */
-const VERSION = 'v1';
+/* Service Worker: hält die App offline verfügbar und sorgt dafür, dass Updates rasch ankommen.
+
+   VERSION wird beim Veröffentlichen automatisch durch den Commit-Hash ersetzt
+   (tools/build.sh, GitHub-Actions-Workflow). Nichts von Hand erhöhen.
+
+   Strategien:
+   - Seite (index.html) und Daten (*.json, z. B. Wortlisten): zuerst Netz, mit Zeitlimit;
+     offline oder bei schlechtem Netz aus dem Cache.
+   - Schriften und Icons: aus dem Cache. Sie werden bei jeder neuen Version neu geladen.
+   - Eine neue Version wartet, bis die App sie übernimmt (nie mitten in einem Wort). */
+const VERSION = '__VERSION__';
 const CACHE = 'woerterheft-' + VERSION;
+const NET_TIMEOUT = 4000;
 const FILES = [
   './',
-  './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -17,7 +24,8 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache:'reload' umgeht den HTTP-Cache (GitHub Pages: max-age=600), damit wirklich die neue Version gespeichert wird.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', e => {
@@ -28,18 +36,36 @@ self.addEventListener('activate', e => {
   );
 });
 
+self.addEventListener('message', e => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+function networkFirst(req, cacheKey) {
+  return caches.open(CACHE).then(cache => {
+    const net = fetch(req, { cache: 'no-cache' }).then(res => {
+      if (res.ok) cache.put(cacheKey || req, res.clone());
+      return res;
+    });
+    const timeout = new Promise(resolve => setTimeout(resolve, NET_TIMEOUT));
+    const fromCache = () => cache.match(cacheKey || req, { ignoreSearch: true });
+    // Schnelles Netz gewinnt; ist das Netz zu langsam oder weg, kommt der Cache.
+    return Promise.race([net, timeout.then(fromCache)])
+      .then(res => res || net)
+      .catch(() => fromCache().then(hit => hit || net));
+  });
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // Seite selbst: zuerst Netz (damit Updates schnell ankommen), offline aus dem Cache.
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
-    );
+    e.respondWith(networkFirst(req, './'));
     return;
   }
-  // Alles andere (Schriften, Icons): zuerst Cache.
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+  if (url.pathname.endsWith('.json')) {
+    e.respondWith(networkFirst(req));
+    return;
+  }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
 });

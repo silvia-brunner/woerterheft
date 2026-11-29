@@ -6,6 +6,7 @@
 <title>Mein Wörterheft</title>
 <meta name="description" content="Wörter hören, schreiben und vergleichen – ein Übungsheft für Diktatwörter.">
 <meta name="theme-color" content="#1f4fb8">
+<meta name="app-version" content="__VERSION__" data-date="__BUILD_DATE__">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -89,6 +90,11 @@ ul.wl .w small{display:block;font-weight:400;color:var(--muted);font-size:14px}
 .ic svg{width:22px;height:22px}
 .warn{background:color-mix(in srgb,var(--mark) 30%,transparent);border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 14px}
 details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.upd{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--cover);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);z-index:10}
+.upd span{flex:1}
+body:has(.upd:not([hidden])) main{padding-bottom:120px}
+.upd .btn{border-color:#fff;background:#fff;color:#14203a;min-height:44px}
+.ver{margin:14px 0 0}
 [hidden]{display:none!important}
 @media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.big{transition:none}}
@@ -139,9 +145,11 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;d
       <textarea id="restore" style="min-height:90px" spellcheck="false"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="restB">Sicherung laden</button><button class="btn" id="resetB">Fortschritt zurücksetzen</button><span class="small" id="restMsg"></span></div>
     </details>
+    <p class="small ver" id="ver"></p>
   </div>
 </section>
 </main>
+<div class="upd" id="upd" role="status" hidden><span>Neue Version bereit. Sie wird geladen, sobald du fertig bist.</span><button class="btn" id="updB">Jetzt laden</button></div>
 
 <script>
 {
@@ -199,11 +207,11 @@ function renderPractice(){
   const dots=ses.res.map((r,k)=>`<i class="${r===true?'ok':r===false?'no':''}${k===Math.min(ses.pos,ses.first-1)&&ses.phase!=='end'&&!cur()?.retry?' now':''}"></i>`).join('');
   if(ses.phase==='start'){
     P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${ses.first} Wörter. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p>${st.sample?'<p class="small">Gerade sind Beispielwörter eingetragen.</p>':''}<button class="btn pri" id="go">Los geht’s</button>`;
-    $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};return}
+    $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
     P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p><button class="btn pri" id="again">Neue Runde</button></div>`;
-    $('again').onclick=()=>{newSession();ses.phase='ask';renderPractice();speakCur()};return}
+    $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();ses.phase='ask';renderPractice();speakCur()};return}
   const it=st.words[cur().i];
   P.innerHTML=`<div class="dots" aria-label="Fortschritt der Runde">${dots}</div>
   <div class="listen"><button class="big" id="play" aria-label="Wort anhören">${SPK}</button>
@@ -250,7 +258,7 @@ function refreshList(){
   $('stats').innerHTML=`<div><b>${n}</b><span>Wörter</span></div><div><b>${m}</b><span>sitzen</span></div><div><b>${n-m}</b><span>in Arbeit</span></div>`;
   const order=st.words.map((w,i)=>({w,i})).sort((a,b)=>a.w.lvl-b.w.lvl||b.w.bad-a.w.bad);
   $('wl').innerHTML=order.map(({w,i})=>`<li><button class="ic" data-say="${i}" aria-label="${esc(w.w)} anhören">${SPK}</button><span class="w">${esc(w.w)}<small>${w.lvl>=MASTER?'sitzt':w.ok+w.bad?`${w.ok}× richtig, ${w.bad}× falsch`:'noch nicht geübt'}</small></span><span class="pips" title="${Math.min(w.lvl,MASTER)} von ${MASTER}">${[0,1,2,3].map(k=>`<i class="${w.lvl>k?'on':''}"></i>`).join('')}</span><button class="ic" data-del="${i}" aria-label="${esc(w.w)} löschen">${DEL}</button></li>`).join('')||'<li class="small">Noch keine Wörter.</li>';
-  $('ta').value=st.words.map(w=>w.s?`${w.w} | ${w.s}`:w.w).join('\n');
+  $('ta').value=st.words.map(w=>w.s?`${w.w} | ${w.s}`:w.w).join('\n');formDirty=false;
   $('samplenote').hidden=!st.sample;
   $('rate').value=st.rate;$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal';
 }
@@ -278,12 +286,41 @@ $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich
 function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}if(n==='woerter')refreshList()}
 $('t-ueben').onclick=()=>tab('ueben');$('t-woerter').onclick=()=>tab('woerter');
 
+/* ---------- Updates ----------
+   Der Service Worker lädt eine neue Version im Hintergrund. Übernommen wird sie nur in einem
+   sicheren Moment: auf dem Startbildschirm oder wenn die App im Hintergrund ist – nie mitten in
+   einer Runde und nie, solange ein Eingabefeld ungespeicherte Änderungen hat. */
+const CHECK_MS=10*60*1000;
+const upd={reg:null,waiting:null,hadCtrl:!!navigator.serviceWorker?.controller,reloading:false,lastCheck:Date.now()};
+let formDirty=false;
+for(const id of['ta','restore'])$(id).addEventListener('input',()=>formDirty=true);
+const safeNow=()=>(!ses||ses.phase==='start')&&!formDirty;
+function onWaiting(w){upd.waiting=w;maybeApply()}
+function maybeApply(){if(!upd.waiting)return;if(safeNow())applyUpdate();else $('upd').hidden=false}
+function applyUpdate(){if(!upd.waiting)return;$('upd').hidden=true;upd.waiting.postMessage('SKIP_WAITING')}
+$('updB').onclick=applyUpdate;
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!upd.hadCtrl){upd.hadCtrl=true;return}            // allererste Installation: nichts neu laden
+    if(!upd.reloading){upd.reloading=true;location.reload()}});
+  navigator.serviceWorker.register('./sw.js').then(reg=>{upd.reg=reg;
+    if(reg.waiting&&navigator.serviceWorker.controller)onWaiting(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;
+      w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)onWaiting(w)})});
+  }).catch(()=>{});
+  const check=()=>{if(upd.reg&&Date.now()-upd.lastCheck>CHECK_MS){upd.lastCheck=Date.now();upd.reg.update().catch(()=>{})}};
+  // Heimbildschirm-Apps werden oft nur fortgesetzt, nicht neu geladen: darum beim Zurückkehren prüfen.
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();else maybeApply()});
+  setInterval(()=>{if(document.visibilityState==='visible')check()},CHECK_MS);
+}
+
 renderVoices();refreshList();renderPractice();
 
-/* ---------- Offline & Speicher ---------- */
-if('serviceWorker' in navigator&&location.protocol!=='file:'){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+/* ---------- Offline, Updates & Speicher ---------- */
+{const m=document.querySelector('meta[name=app-version]'),v=m.content,dt=m.dataset.date;
+  $('ver').textContent=v.startsWith('__')?'Entwicklungsversion':`App-Version ${v} vom ${dt.split('-').reverse().join('.')}`}
 navigator.storage?.persist?.().catch(()=>{});
+
 }
 </script>
 </body>
