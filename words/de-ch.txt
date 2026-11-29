@@ -1,0 +1,724 @@
+# Eingebaute Wortliste «Mein Wörterheft» (Schweizer Schreibweise, kein ß)
+#
+# Format:  Wort | Stufe | Muster, Muster | Beispielsatz (optional)
+# Stufe:   1 = 3./4. Klasse · 2 = 5./6. Klasse · 3 = ab 7. Klasse
+# Muster:  siehe tools/build_words.py (TAGS). Position bei Bedarf mit @a-b angeben.
+# Beispielsatz: nötig bei gleich klingenden Wörtern und bei Gross-/Kleinschreibung.
+#   Das Wort muss genau so im Satz stehen; kleingeschriebene Wörter nicht am Satzanfang.
+#
+# Eigene Auswahl, orientiert an den üblichen Rechtschreibphänomenen der Primar- und
+# Sekundarstufe. Keine Liste wurde übernommen. Nach jeder Änderung:
+#   python3 tools/build_words.py
+
+# ---------- ie ----------
+Biene | 1 | ie
+vier | 1 | ie, v-ph
+viel | 1 | ie, v-ph, homophon | Ich habe heute viel gelernt.
+Brief | 1 | ie
+Tier | 1 | ie
+Spiel | 1 | ie, sp-st
+spielen | 1 | ie, sp-st
+Liebe | 1 | ie
+Dieb | 1 | ie, auslaut
+Wiese | 1 | ie
+schief | 1 | ie
+tief | 1 | ie
+fliegen | 1 | ie
+Riese | 1 | ie
+Papier | 1 | ie
+Ziel | 1 | ie
+sieben | 1 | ie
+Fieber | 1 | ie
+frieren | 1 | ie
+Spiegel | 1 | ie, sp-st
+Knie | 1 | ie
+nie | 1 | ie
+hier | 1 | ie
+Stiefel | 1 | ie, sp-st
+Fliege | 1 | ie
+Ziege | 1 | ie
+liegen | 1 | ie
+schieben | 1 | ie
+Sieg | 1 | ie, auslaut
+Lied | 1 | ie, auslaut, homophon | Wir singen ein Lied.
+Gebiet | 2 | ie
+Unterschied | 2 | ie, auslaut
+verschieden | 2 | ie, v-ph
+Lieferung | 2 | ie
+zufrieden | 2 | ie
+ausgiebig | 3 | ie, ig-lich
+Niederlage | 2 | ie
+Spaziergang | 2 | ie, sp-st
+Batterie | 2 | ie, doppelkonsonant, fremdwort
+Energie | 3 | ie, fremdwort
+probieren | 2 | ie
+passieren | 2 | ie, s-ss
+reparieren | 2 | ie
+fotografieren | 2 | ie
+telefonieren | 2 | ie
+Abschied | 2 | ie, auslaut
+
+# ---------- langes i ohne e ----------
+mir | 1 | langes-i
+dir | 1 | langes-i
+wir | 1 | langes-i
+Tiger | 1 | langes-i
+Igel | 1 | langes-i
+Kino | 1 | langes-i
+Bibel | 2 | langes-i
+Krokodil | 1 | langes-i
+Benzin | 2 | langes-i
+Termin | 2 | langes-i
+Musik | 1 | langes-i, fremdwort
+Maschine | 2 | langes-i, fremdwort
+Klima | 2 | langes-i
+Krise | 3 | langes-i
+Fabrik | 2 | langes-i
+Liter | 2 | langes-i
+Kilometer | 2 | langes-i
+Medizin | 3 | langes-i@5-6, fremdwort
+Rosine | 2 | langes-i
+Vitamin | 2 | langes-i@5-6, v-ph
+Lawine | 2 | langes-i
+Kaninchen | 2 | langes-i
+
+# ---------- Dehnungs-h ----------
+fahren | 1 | dehnungs-h | Wir fahren mit dem Velo zur Schule.
+Fahrrad | 1 | dehnungs-h, doppelkonsonant, auslaut
+Zahl | 1 | dehnungs-h
+Zahn | 1 | dehnungs-h
+Uhr | 1 | dehnungs-h
+Huhn | 1 | dehnungs-h
+Stuhl | 1 | dehnungs-h, sp-st
+wohnen | 1 | dehnungs-h
+Wohnung | 1 | dehnungs-h
+Sohn | 1 | dehnungs-h
+Bohne | 1 | dehnungs-h
+fühlen | 1 | dehnungs-h
+Ohr | 1 | dehnungs-h
+Jahr | 1 | dehnungs-h
+Lehrer | 1 | dehnungs-h
+Lehrerin | 1 | dehnungs-h
+mehr | 1 | dehnungs-h, homophon | Ich möchte mehr Glace.
+sehr | 1 | dehnungs-h, merkwort
+ihm | 1 | dehnungs-h, homophon | Ich gebe ihm das Buch.
+ihn | 1 | dehnungs-h, homophon | Ich rufe ihn morgen an.
+ihr | 1 | dehnungs-h
+Fehler | 1 | dehnungs-h
+kühl | 1 | dehnungs-h
+zählen | 1 | dehnungs-h, ae-e
+Bahn | 1 | dehnungs-h
+ohne | 1 | dehnungs-h
+Höhle | 2 | dehnungs-h
+Mehl | 1 | dehnungs-h
+nehmen | 1 | dehnungs-h
+Rahmen | 2 | dehnungs-h
+wählen | 2 | dehnungs-h, ae-e
+stehlen | 2 | dehnungs-h, sp-st
+Lohn | 2 | dehnungs-h
+Gefahr | 1 | dehnungs-h
+belohnen | 2 | dehnungs-h
+Ahnung | 2 | dehnungs-h
+ähnlich | 2 | dehnungs-h, ig-lich
+allmählich | 3 | doppelkonsonant, dehnungs-h, ig-lich
+ungefähr | 2 | dehnungs-h, ae-e
+Erfahrung | 2 | dehnungs-h
+kahl | 2 | dehnungs-h
+Wahl | 2 | dehnungs-h, homophon | Die Wahl des Klassensprechers ist morgen.
+Ausnahme | 2 | dehnungs-h
+ehrlich | 2 | dehnungs-h, ig-lich
+wahrscheinlich | 3 | dehnungs-h, ig-lich
+Gefühl | 2 | dehnungs-h
+Frühling | 1 | h-silbe@3-4
+Fahne | 1 | dehnungs-h
+Sahne | 1 | dehnungs-h
+Möhre | 2 | dehnungs-h
+Mühle | 2 | dehnungs-h
+nähren | 3 | dehnungs-h, ae-e
+Verkehr | 2 | dehnungs-h, v-ph
+Ehre | 3 | dehnungs-h, homophon | Es ist mir eine Ehre, dich kennenzulernen.
+
+# ---------- h zwischen Silben (verlängern) ----------
+gehen | 1 | h-silbe
+sehen | 1 | h-silbe
+ziehen | 1 | ie, h-silbe
+Kuh | 1 | h-silbe
+Schuh | 1 | h-silbe
+Reh | 1 | h-silbe
+froh | 1 | h-silbe
+früh | 1 | h-silbe
+Ruhe | 1 | h-silbe
+nähen | 2 | h-silbe, ae-e
+drehen | 2 | h-silbe
+Höhe | 2 | h-silbe
+Draht | 2 | h-silbe
+Naht | 3 | h-silbe
+geht | 1 | h-silbe
+sieht | 1 | ie, h-silbe
+Zehe | 2 | h-silbe
+Mühe | 2 | h-silbe
+blühen | 2 | h-silbe
+glühen | 2 | h-silbe
+Floh | 2 | h-silbe
+Stroh | 2 | h-silbe, sp-st
+Vieh | 2 | ie, h-silbe, v-ph, merkwort
+Handschuh | 2 | auslaut, h-silbe
+fröhlich | 2 | h-silbe@3-4, ig-lich
+ruhig | 2 | h-silbe, ig-lich
+Truhe | 2 | h-silbe
+
+# ---------- aa, ee, oo ----------
+Meer | 1 | doppelvokal, homophon | Im Sommer baden wir im Meer.
+Boot | 1 | doppelvokal, homophon | Wir fahren mit dem Boot über den See.
+Saal | 2 | doppelvokal
+Haar | 1 | doppelvokal
+Paar | 2 | doppelvokal, gross-klein, homophon | Ich brauche ein neues Paar Schuhe.
+paar | 2 | doppelvokal, gross-klein, homophon | Warte noch ein paar Minuten.
+Moos | 1 | doppelvokal
+Tee | 1 | doppelvokal
+Klee | 1 | doppelvokal
+See | 1 | doppelvokal
+Schnee | 1 | doppelvokal
+Zoo | 1 | doppelvokal
+Beere | 1 | doppelvokal
+Seele | 2 | doppelvokal
+leer | 1 | doppelvokal | Die Flasche ist leer.
+Waage | 2 | doppelvokal
+Idee | 1 | doppelvokal
+Allee | 3 | doppelkonsonant, doppelvokal, fremdwort
+Armee | 3 | doppelvokal, fremdwort
+Moor | 2 | doppelvokal
+Staat | 2 | doppelvokal, homophon | Die Schweiz ist ein kleiner Staat.
+Aal | 2 | doppelvokal
+Saat | 3 | doppelvokal
+Teer | 3 | doppelvokal
+Erdbeere | 1 | auslaut, doppelvokal
+Kaffee | 2 | doppelkonsonant, doppelvokal, fremdwort
+
+# ---------- doppelter Mitlaut ----------
+kommen | 1 | doppelkonsonant
+Ball | 1 | doppelkonsonant
+Mann | 1 | doppelkonsonant, homophon | Der Mann trägt einen Hut.
+man | 1 | homophon | Hier darf man nicht rennen.
+Sonne | 1 | doppelkonsonant
+Mutter | 1 | doppelkonsonant
+Butter | 1 | doppelkonsonant
+Teller | 1 | doppelkonsonant
+Puppe | 1 | doppelkonsonant
+Kamm | 1 | doppelkonsonant
+Himmel | 1 | doppelkonsonant
+Schiff | 1 | doppelkonsonant
+schwimmen | 1 | doppelkonsonant
+rennen | 1 | doppelkonsonant
+wollen | 1 | doppelkonsonant
+alle | 1 | doppelkonsonant
+immer | 1 | doppelkonsonant
+dann | 1 | doppelkonsonant
+wann | 1 | doppelkonsonant
+denn | 1 | doppelkonsonant
+wenn | 1 | doppelkonsonant
+Bett | 1 | doppelkonsonant
+Suppe | 1 | doppelkonsonant
+Zimmer | 1 | doppelkonsonant
+Sommer | 1 | doppelkonsonant
+Koffer | 1 | doppelkonsonant
+Affe | 1 | doppelkonsonant
+Hütte | 1 | doppelkonsonant
+Brille | 1 | doppelkonsonant
+still | 1 | doppelkonsonant, sp-st
+voll | 1 | doppelkonsonant, v-ph
+toll | 1 | doppelkonsonant
+hell | 1 | doppelkonsonant
+Stall | 1 | doppelkonsonant, sp-st
+kennen | 1 | doppelkonsonant
+Gruppe | 1 | doppelkonsonant
+Kartoffel | 1 | doppelkonsonant
+Pfeffer | 2 | doppelkonsonant
+Treppe | 1 | doppelkonsonant
+Zettel | 1 | doppelkonsonant
+Mittag | 1 | doppelkonsonant, auslaut
+Mittagessen | 2 | doppelkonsonant, s-ss
+Wolle | 1 | doppelkonsonant
+Gewitter | 2 | doppelkonsonant
+Schwamm | 1 | doppelkonsonant
+Erinnerung | 2 | doppelkonsonant
+Kommission | 3 | doppelkonsonant, s-ss, fremdwort
+Programm | 2 | doppelkonsonant
+Gramm | 2 | doppelkonsonant
+Pommes | 2 | doppelkonsonant, fremdwort
+Tunnel | 2 | doppelkonsonant
+Ballon | 2 | doppelkonsonant, fremdwort
+Kontrolle | 2 | doppelkonsonant
+Brennnessel | 3 | doppelkonsonant, s-ss
+Schifffahrt | 3 | doppelkonsonant, dehnungs-h
+Stoff | 2 | doppelkonsonant, sp-st
+offen | 1 | doppelkonsonant
+treffen | 2 | doppelkonsonant
+Wetter | 1 | doppelkonsonant
+Kissen | 1 | s-ss
+Sessel | 2 | s-ss
+Pinnwand | 2 | doppelkonsonant, auslaut
+
+# ---------- ck und tz ----------
+Zucker | 1 | ck-tz
+Katze | 1 | ck-tz
+Glück | 1 | ck-tz
+Brücke | 1 | ck-tz
+Decke | 1 | ck-tz
+Ecke | 1 | ck-tz
+backen | 1 | ck-tz
+Rücken | 1 | ck-tz
+dick | 1 | ck-tz
+Stock | 1 | ck-tz, sp-st
+Socke | 1 | ck-tz
+Jacke | 1 | ck-tz
+Platz | 1 | ck-tz
+Satz | 1 | ck-tz
+Witz | 1 | ck-tz
+Blitz | 1 | ck-tz
+sitzen | 1 | ck-tz
+Mütze | 1 | ck-tz
+Hitze | 1 | ck-tz
+Pfütze | 1 | ck-tz
+Schmutz | 1 | ck-tz
+jetzt | 1 | ck-tz
+putzen | 1 | ck-tz
+Spitze | 1 | sp-st, ck-tz
+schmecken | 1 | ck-tz
+Schnecke | 1 | ck-tz
+Stück | 1 | sp-st, ck-tz
+Glocke | 1 | ck-tz
+Sack | 1 | ck-tz
+Netz | 1 | ck-tz
+Wecker | 1 | ck-tz
+Schreck | 2 | ck-tz
+schrecklich | 2 | ck-tz, ig-lich
+glücklich | 2 | ck-tz, ig-lich
+plötzlich | 2 | ck-tz, ig-lich
+entdecken | 2 | end-ent, ck-tz
+verstecken | 2 | v-ph, ck-tz
+Rucksack | 2 | ck-tz
+Gepäck | 2 | ae-e, ck-tz
+Matratze | 2 | ck-tz
+Notiz | 2 | merkwort
+Gewürz | 2 | merkwort
+Holz | 1 | merkwort
+Herz | 1 | merkwort
+Pilz | 1 | merkwort
+Bank | 1 | merkwort
+stark | 1 | sp-st, merkwort
+
+# ---------- s oder ss ----------
+Wasser | 1 | s-ss
+Tasse | 1 | s-ss
+Kasse | 1 | s-ss
+essen | 1 | s-ss, gross-klein | Wir essen um zwölf Uhr.
+Essen | 1 | s-ss, gross-klein | Das Essen ist fertig.
+wissen | 1 | s-ss
+lassen | 1 | s-ss
+Klasse | 1 | s-ss
+Schlüssel | 1 | s-ss
+Fluss | 1 | s-ss
+Kuss | 1 | s-ss
+Schloss | 1 | s-ss
+Nuss | 1 | s-ss
+besser | 1 | s-ss
+müssen | 1 | s-ss
+vergessen | 1 | v-ph, s-ss
+fressen | 1 | s-ss
+Messer | 1 | s-ss
+nass | 1 | s-ss
+dass | 1 | s-ss, homophon | Ich weiss, dass du recht hast.
+das | 1 | homophon | Ich lese das Buch fertig.
+Strasse | 1 | sp-st, s-ss
+Fuss | 1 | s-ss
+gross | 1 | s-ss
+heiss | 1 | s-ss
+weiss | 1 | s-ss
+Gruss | 1 | s-ss
+Spass | 1 | sp-st, s-ss
+süss | 1 | s-ss
+Fleiss | 2 | s-ss
+giessen | 1 | ie, s-ss
+schliessen | 1 | ie, s-ss
+beissen | 1 | s-ss
+reissen | 2 | s-ss
+Grösse | 2 | s-ss
+aussen | 2 | s-ss
+draussen | 1 | s-ss
+bisschen | 2 | s-ss, merkwort
+Ergebnis | 2 | s-ss
+Zeugnis | 2 | aeu-eu, s-ss
+Geheimnis | 2 | s-ss
+Erlebnis | 2 | auslaut, s-ss
+Erlaubnis | 2 | auslaut, s-ss
+Bus | 1 | s-ss
+Glas | 1 | s-ss
+Gras | 1 | s-ss
+Haus | 1 | s-ss
+Maus | 1 | s-ss
+Preis | 2 | s-ss
+Kreis | 1 | s-ss
+Eis | 1 | s-ss
+los | 1 | s-ss
+Interesse | 3 | s-ss, fremdwort
+Adresse | 2 | s-ss, fremdwort
+Schluss | 2 | s-ss
+Prozess | 3 | s-ss
+äusserst | 3 | aeu-eu, s-ss
+Genuss | 3 | s-ss
+
+# ---------- ä oder e (ableiten) ----------
+Hände | 1 | ae-e
+Äpfel | 1 | ae-e
+Bäcker | 1 | ae-e, ck-tz
+Fähre | 2 | ae-e, dehnungs-h
+Männer | 1 | ae-e, doppelkonsonant
+Länder | 1 | ae-e
+Kälte | 1 | ae-e
+älter | 1 | ae-e
+Ärger | 2 | ae-e
+Ärmel | 2 | ae-e
+Träne | 2 | ae-e
+Käse | 1 | ae-e
+Mädchen | 1 | ae-e, auslaut, merkwort
+gefährlich | 2 | ae-e, dehnungs-h, ig-lich
+nämlich | 2 | ae-e, ig-lich, merkwort
+Säge | 2 | ae-e
+Märchen | 1 | ae-e
+Gelände | 3 | ae-e
+Getränk | 2 | ae-e
+erklären | 2 | ae-e
+Stängel | 3 | ae-e
+Eltern | 2 | ae-e, merkwort
+Lärm | 2 | ae-e, merkwort
+Käfig | 2 | ae-e, ig-lich
+Bär | 1 | ae-e
+Mähne | 2 | ae-e, dehnungs-h
+spät | 1 | sp-st, ae-e
+Gäste | 1 | ae-e
+Wände | 2 | ae-e, homophon | Die Wände im Zimmer sind weiss.
+Wende | 2 | ae-e, homophon | Nach der Wende fuhr das Boot zurück.
+Felle | 2 | ae-e, doppelkonsonant, homophon | Die Bären haben dicke Felle.
+Fälle | 2 | ae-e, doppelkonsonant, homophon | Das sind schwierige Fälle.
+fällt | 2 | ae-e, doppelkonsonant, homophon | Das Glas fällt auf den Boden.
+Feld | 1 | auslaut, homophon | Die Kühe stehen auf dem Feld.
+hält | 2 | ae-e, homophon | Der Zug hält am Bahnhof.
+Held | 2 | auslaut, homophon | Im Film rettet der Held das Dorf.
+täglich | 2 | ae-e, auslaut, ig-lich
+Gedächtnis | 3 | ae-e, s-ss
+Verständnis | 3 | v-ph, ae-e, s-ss
+Geschäft | 2 | ae-e
+Rätsel | 2 | ae-e
+ändern | 2 | ae-e
+Bänke | 1 | ae-e
+
+# ---------- äu oder eu ----------
+Bäume | 1 | aeu-eu
+Häuser | 1 | aeu-eu
+Mäuse | 1 | aeu-eu
+träumen | 1 | aeu-eu
+Säule | 2 | aeu-eu
+läuten | 2 | aeu-eu
+Gebäude | 2 | aeu-eu
+Geräusch | 2 | aeu-eu
+Sträucher | 3 | sp-st, aeu-eu
+Leute | 1 | aeu-eu
+heute | 1 | aeu-eu, homophon | Ich habe heute keine Schule.
+Häute | 3 | aeu-eu, homophon | Die Häute der Tiere werden zu Leder.
+Feuer | 1 | aeu-eu
+neu | 1 | aeu-eu
+Freund | 1 | aeu-eu, auslaut
+Freundin | 1 | aeu-eu
+Beule | 2 | aeu-eu
+deutlich | 2 | aeu-eu, ig-lich
+freundlich | 1 | aeu-eu, auslaut, ig-lich
+Abenteuer | 2 | aeu-eu
+Euro | 1 | aeu-eu
+Kreuz | 2 | aeu-eu
+Eule | 1 | aeu-eu
+
+# ---------- b/p, d/t, g/k am Wortende (verlängern) ----------
+Hund | 1 | auslaut
+Berg | 1 | auslaut
+Korb | 1 | auslaut
+Kind | 1 | auslaut
+Wald | 1 | auslaut
+Geld | 1 | auslaut
+Bild | 1 | auslaut
+Rad | 1 | auslaut, homophon | Am Velo ist das Rad kaputt.
+Rat | 2 | homophon | Kannst du mir einen Rat geben?
+Land | 1 | auslaut
+Hand | 1 | auslaut
+Mund | 1 | auslaut
+Abend | 1 | auslaut, gross-klein | Wir sehen uns heute Abend.
+abends | 2 | auslaut, gross-klein | Wir essen abends zusammen.
+Tag | 1 | auslaut
+Zug | 1 | auslaut
+Weg | 1 | auslaut
+Flugzeug | 1 | auslaut, aeu-eu
+Burg | 1 | auslaut
+Zwerg | 2 | auslaut
+gelb | 1 | auslaut
+halb | 1 | auslaut
+Kalb | 2 | auslaut
+Laub | 2 | auslaut
+Staub | 2 | sp-st, auslaut
+Urlaub | 2 | auslaut
+lieb | 1 | ie, auslaut
+Grab | 2 | auslaut
+klug | 1 | auslaut
+Pferd | 1 | auslaut
+Obst | 2 | auslaut
+Herbst | 1 | auslaut
+Jagd | 3 | auslaut
+Mond | 1 | auslaut
+Hemd | 1 | auslaut
+genug | 2 | auslaut
+Werkzeug | 2 | aeu-eu, auslaut
+Schild | 1 | auslaut
+blind | 2 | auslaut
+fremd | 2 | auslaut
+Tod | 2 | auslaut, homophon | Der Tod des Königs machte alle traurig.
+tot | 2 | homophon | Die Fliege ist tot.
+Stadt | 2 | sp-st, auslaut, homophon | Wir wohnen in der Stadt.
+statt | 3 | sp-st, doppelkonsonant, homophon | Ich nehme Tee statt Kaffee.
+Mittwoch | 1 | doppelkonsonant, merkwort
+Gesundheit | 2 | auslaut
+
+# ---------- -ig, -lich, -isch ----------
+König | 1 | ig-lich
+wichtig | 1 | ig-lich
+richtig | 1 | ig-lich
+fertig | 1 | ig-lich
+lustig | 1 | ig-lich
+traurig | 1 | ig-lich
+Honig | 1 | ig-lich
+Essig | 2 | s-ss, ig-lich
+billig | 2 | doppelkonsonant, ig-lich
+ewig | 2 | ig-lich
+wenig | 1 | ig-lich
+eilig | 2 | ig-lich
+ziemlich | 2 | ie, ig-lich, merkwort
+endlich | 1 | end-ent, ig-lich
+natürlich | 1 | ig-lich
+herrlich | 2 | doppelkonsonant, ig-lich
+gemütlich | 2 | ig-lich
+möglich | 2 | auslaut, ig-lich
+heimlich | 2 | ig-lich
+eigentlich | 2 | end-ent, ig-lich, merkwort
+wirklich | 2 | ig-lich
+hässlich | 2 | ae-e, s-ss, ig-lich
+ängstlich | 2 | ae-e, ig-lich
+höflich | 2 | ig-lich
+praktisch | 2 | ig-lich
+komisch | 2 | ig-lich
+neugierig | 2 | aeu-eu, ie, ig-lich
+schwierig | 2 | ie, ig-lich
+Teppich | 2 | doppelkonsonant, merkwort
+Rettich | 3 | doppelkonsonant, merkwort
+lächerlich | 2 | ae-e, ig-lich
+
+# ---------- v und ph ----------
+Vogel | 1 | v-ph
+Vater | 1 | v-ph
+vor | 1 | v-ph
+von | 1 | v-ph
+Vorsicht | 1 | v-ph
+Volk | 2 | v-ph
+verlieren | 1 | v-ph, ie
+vorbei | 1 | v-ph
+Vase | 2 | v-ph, fremdwort
+Vulkan | 2 | v-ph, fremdwort
+Klavier | 2 | v-ph, ie, fremdwort
+Pullover | 2 | doppelkonsonant, v-ph, fremdwort
+Video | 2 | v-ph, fremdwort
+Vanille | 3 | v-ph, doppelkonsonant, fremdwort
+Ventil | 3 | v-ph, fremdwort
+nervös | 3 | v-ph, fremdwort
+Velo | 1 | v-ph, fremdwort
+Strophe | 2 | sp-st, v-ph
+Alphabet | 2 | v-ph, fremdwort
+Physik | 3 | v-ph, fremdwort
+Katastrophe | 3 | v-ph, fremdwort
+Asphalt | 3 | v-ph, fremdwort
+fiel | 2 | ie, homophon | Der Apfel fiel vom Baum.
+
+# ---------- x, chs, cks, ks ----------
+Hexe | 1 | x-chs
+Taxi | 1 | x-chs
+Text | 2 | x-chs
+boxen | 2 | x-chs
+Fuchs | 1 | x-chs
+Ochse | 2 | x-chs
+Dachs | 2 | x-chs
+wachsen | 1 | x-chs
+sechs | 1 | x-chs
+Wachs | 2 | x-chs
+Klecks | 2 | x-chs
+links | 1 | x-chs
+Keks | 1 | x-chs
+unterwegs | 2 | x-chs
+Achse | 3 | x-chs
+Luchs | 2 | x-chs
+Eidechse | 2 | x-chs
+Büchse | 2 | x-chs
+Lexikon | 2 | x-chs, fremdwort
+Mixer | 2 | x-chs
+
+# ---------- sp und st ----------
+Stein | 1 | sp-st
+Sport | 1 | sp-st
+Sprache | 1 | sp-st
+Stern | 1 | sp-st
+stolz | 2 | sp-st
+Stunde | 1 | sp-st
+springen | 1 | sp-st
+Spinne | 1 | sp-st, doppelkonsonant
+Spinat | 2 | sp-st
+verstehen | 1 | v-ph, sp-st, h-silbe
+Bleistift | 1 | sp-st
+Gespenst | 2 | sp-st
+
+# ---------- end- oder ent- ----------
+entlang | 2 | end-ent
+entweder | 2 | end-ent
+Ende | 1 | end-ent, homophon | Am Ende des Films waren alle froh.
+Ente | 1 | end-ent, homophon | Die Ente schwimmt im Teich.
+entscheiden | 2 | end-ent
+Entschuldigung | 2 | end-ent
+unendlich | 3 | end-ent, ig-lich
+Entfernung | 2 | end-ent
+wesentlich | 3 | end-ent, ig-lich
+Endspiel | 2 | end-ent, ie
+entwickeln | 3 | end-ent, ck-tz
+Entdeckung | 2 | end-ent, ck-tz
+
+# ---------- ai ----------
+Mai | 1 | ai
+Kaiser | 1 | ai
+Hai | 1 | ai
+Mais | 2 | ai
+Saite | 3 | ai, homophon | An der Gitarre ist eine Saite gerissen.
+Seite | 1 | homophon | Schlag das Buch auf Seite zehn auf.
+Laib | 3 | ai, auslaut, homophon | Der Bäcker backt einen Laib Brot.
+Leib | 3 | homophon | Er zitterte am ganzen Leib.
+Waise | 3 | ai, homophon | Das Kind ist eine Waise.
+Weise | 3 | gross-klein, homophon | Das geht auf diese Weise am besten.
+
+# ---------- gleich klingende Wörter ----------
+seid | 1 | homophon | Ihr seid heute früh dran.
+seit | 1 | homophon | Ich warte seit einer Stunde.
+wieder | 1 | ie, homophon | Ich komme morgen wieder.
+wider | 3 | homophon | Er handelte wider besseres Wissen.
+Lid | 2 | homophon | Über dem Auge liegt das Lid.
+malen | 1 | homophon | Wir malen ein Bild.
+mahlen | 3 | dehnungs-h, homophon | In der Mühle mahlen sie Mehl.
+Wal | 2 | homophon | Der Wal ist ein Säugetier.
+war | 1 | homophon | Gestern war ich krank.
+wahr | 2 | dehnungs-h, homophon | Ist das wirklich wahr?
+im | 1 | homophon | Ich bin im Garten.
+in | 1 | homophon | Wir gehen in die Schule.
+Miene | 3 | ie, homophon | Er machte eine böse Miene.
+Mine | 3 | homophon | Die Mine im Bleistift ist abgebrochen.
+Lerche | 3 | homophon | Die Lerche singt hoch oben.
+Lärche | 3 | ae-e, homophon | Im Herbst wird die Lärche gelb.
+Lehre | 3 | dehnungs-h, homophon | Nach der Schule beginnt sie eine Lehre.
+Leere | 3 | doppelvokal, homophon | Er starrte ins Leere.
+Stil | 3 | homophon | Sie hat einen eigenen Stil.
+Stiel | 3 | ie, homophon | Der Apfel hat einen kurzen Stiel.
+Bote | 3 | homophon | Ein Bote bringt das Paket.
+Boote | 2 | doppelvokal, homophon | Im Hafen liegen viele Boote.
+Mal | 2 | gross-klein, homophon | Das nächste Mal komme ich mit.
+Mahl | 3 | dehnungs-h, homophon | Nach dem Fest gab es ein grosses Mahl.
+Leid | 3 | gross-klein, homophon | Das Leid der Tiere macht mich traurig.
+leid | 2 | gross-klein, homophon | Es tut mir leid.
+
+# ---------- Gross- und Kleinschreibung ----------
+Morgen | 1 | gross-klein | Wir treffen uns heute Morgen.
+morgen | 1 | gross-klein | Ich komme morgen wieder.
+Lesen | 2 | gross-klein | Beim Lesen vergesse ich die Zeit.
+Schwimmen | 2 | doppelkonsonant, gross-klein | Zum Schwimmen gehen wir ins Freibad.
+Neues | 2 | aeu-eu, gross-klein | Gibt es etwas Neues?
+Beste | 2 | gross-klein | Das ist das Beste am ganzen Tag.
+Gute | 2 | gross-klein | Alles Gute zum Geburtstag!
+montags | 2 | gross-klein | Wir haben montags Turnen.
+Montag | 1 | gross-klein | Am Montag haben wir Turnen.
+Angst | 1 | gross-klein | Ich habe Angst vor Spinnen.
+Arm | 1 | gross-klein, homophon | Ich habe mir den Arm gebrochen.
+arm | 1 | gross-klein, homophon | Die Familie ist sehr arm.
+Laufen | 2 | gross-klein | Beim Laufen bekomme ich Seitenstechen.
+Spielen | 2 | ie, sp-st, gross-klein | Nach dem Spielen räumen wir auf.
+Deutsch | 1 | aeu-eu, gross-klein | In Deutsch schreiben wir ein Diktat.
+Französisch | 2 | ig-lich, gross-klein | Wir lernen Französisch.
+
+# ---------- Fremdwörter (auch Schweizer Wörter) ----------
+Trottoir | 2 | doppelkonsonant, fremdwort
+Billett | 2 | doppelkonsonant, fremdwort
+Glace | 1 | fremdwort
+Coiffeur | 3 | doppelkonsonant, fremdwort
+Portemonnaie | 3 | doppelkonsonant, fremdwort
+Couvert | 3 | fremdwort
+Lavabo | 2 | v-ph, fremdwort
+Pneu | 2 | fremdwort
+Restaurant | 2 | fremdwort
+Garage | 2 | fremdwort
+Computer | 1 | fremdwort
+Ticket | 2 | ck-tz, fremdwort
+Pizza | 1 | doppelkonsonant, fremdwort
+Spaghetti | 2 | doppelkonsonant, fremdwort
+Jeans | 2 | fremdwort
+Theater | 2 | fremdwort
+Apotheke | 2 | fremdwort
+Bibliothek | 3 | fremdwort
+Mathematik | 2 | fremdwort
+Rhythmus | 3 | fremdwort, merkwort
+Chaos | 3 | fremdwort
+Charakter | 3 | fremdwort
+Chor | 2 | fremdwort
+Orchester | 2 | fremdwort
+Clown | 2 | fremdwort
+Cousin | 2 | fremdwort
+Cousine | 2 | fremdwort
+Ingenieur | 3 | fremdwort
+Journalist | 3 | fremdwort
+Shampoo | 3 | fremdwort
+Sandwich | 2 | fremdwort
+Thermometer | 3 | fremdwort
+Pyjama | 2 | fremdwort
+Baby | 1 | fremdwort
+Hobby | 2 | fremdwort
+Party | 1 | fremdwort
+Thema | 2 | fremdwort
+Rhabarber | 3 | fremdwort
+Toilette | 2 | doppelkonsonant, fremdwort
+Polizei | 1 | fremdwort
+Spital | 1 | sp-st, fremdwort
+Abonnement | 3 | doppelkonsonant, fremdwort
+Ketchup | 2 | fremdwort
+
+# ---------- Merkwörter ----------
+vielleicht | 1 | ie, doppelkonsonant, merkwort
+Nachbar | 2 | merkwort
+zuerst | 2 | merkwort
+Pyramide | 3 | fremdwort, merkwort
+Libelle | 2 | doppelkonsonant, merkwort
+Gymnastik | 3 | fremdwort
+irgendwie | 2 | auslaut, ie, merkwort
+Ereignis | 3 | s-ss, merkwort
+Standard | 3 | auslaut, merkwort
+Reparatur | 2 | merkwort
+Lineal | 2 | merkwort
+Kamerad | 3 | auslaut, merkwort
+Gitarre | 2 | doppelkonsonant, merkwort
+Akkordeon | 3 | merkwort
+Karussell | 2 | doppelkonsonant, s-ss, merkwort
+Schokolade | 1 | merkwort
+Zylinder | 3 | merkwort
+Silbe | 2 | merkwort
+Ausflug | 1 | auslaut
+Ostern | 1 | merkwort
+Weihnachten | 1 | merkwort
+Geburtstag | 1 | auslaut, merkwort
+Mitternacht | 2 | doppelkonsonant
+Frühstück | 1 | h-silbe@3-4, sp-st, ck-tz

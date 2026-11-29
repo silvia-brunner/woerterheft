@@ -8,9 +8,13 @@ cd "$(dirname "$0")/.."
 VERSION="${1:-$(git rev-parse --short HEAD)}"
 DATE="$(date -u +%Y-%m-%d)"
 
+# Wortliste prüfen: Quelle und JSON müssen zusammenpassen
+python3 tools/build_words.py --check
+
 rm -rf _site
-mkdir -p _site
+mkdir -p _site/words
 cp -R index.html manifest.webmanifest sw.js icons fonts _site/
+cp words/*.json _site/words/
 
 for f in _site/index.html _site/sw.js; do
   sed -i.bak -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD_DATE__/$DATE/g" "$f"
