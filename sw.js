@@ -20,7 +20,8 @@ const FILES = [
   './icons/apple-touch-icon.png',
   './fonts/atkinson-400.woff2',
   './fonts/atkinson-700.woff2',
-  './fonts/fredoka.woff2'
+  './fonts/fredoka.woff2',
+  './words/de-ch.json'
 ];
 
 self.addEventListener('install', e => {
