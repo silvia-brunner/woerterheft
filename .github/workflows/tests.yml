@@ -15,5 +15,7 @@ jobs:
         run: node tests/analyse.test.js
       - name: Wiederholungsplan
         run: node tests/fsrs.test.js
+      - name: Belohnungen
+        run: node tests/rewards.test.js
       - name: Wortliste und Build
         run: sh tools/build.sh test
