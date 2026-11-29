@@ -145,9 +145,36 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 .hold i{position:absolute;inset:0;width:0;background:rgba(255,255,255,.28)}
 .hold.on i{width:100%;transition:width 2s linear}
 .imp{border:3px solid var(--mark)}
+.tabs{flex-wrap:wrap}
+@media(max-width:420px){.tabs button{padding:10px 12px;font-size:15px}}
+.h3{font:600 18px/1.2 Fredoka,system-ui,sans-serif;margin:18px 0 6px}
+.rform input[type=number]{max-width:120px}
+.stamps{display:flex;flex-wrap:wrap;gap:14px 12px;padding:6px 2px}
+.stamps.center{justify-content:center}
+.stamp{width:92px;height:92px;border-radius:50%;border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--ink);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(var(--rot));padding:6px;opacity:.92}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stamp{filter:brightness(1.8) saturate(.85)}}
+.stamp b{font:600 16px/1.05 Fredoka,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.stamp.long b{font-size:12.5px;letter-spacing:0}
+.stamp span{font-size:12px;font-weight:700;line-height:1.1;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.stamp small{font-size:10px;opacity:.8}
+.stamp.fresh{animation:stampIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.stamp.fresh:nth-child(2){animation-delay:.25s}.stamp.fresh:nth-child(3){animation-delay:.5s}.stamp.fresh:nth-child(n+4){animation-delay:.7s}
+@keyframes stampIn{from{transform:scale(1.9) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(var(--rot));opacity:.92}}
+.earn{color:var(--good);font-weight:700;margin:8px 0 0}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px}
+.wk span{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff}
+.wk span.on{background:var(--good);border-color:var(--good)}
+.wk i{font-style:normal;font-size:12px;color:var(--muted);font-weight:700}.wk span.on i{color:#fff}
+.endweek{max-width:420px;margin:14px auto 12px;text-align:left}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--mark) 35%,transparent);border:2px solid #d9a514;display:flex;flex-direction:column}
+.badge span{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+ul.way{margin:0;padding-left:20px}
+.bar.rb{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar.rb i{display:block;height:100%;background:var(--good)}
 [hidden]{display:none!important}
 @media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
-@media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}}
+@media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}.stamp.fresh{animation:none}}
 </style>
 </head>
 <body>
@@ -156,7 +183,8 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
   <p class="sub">Hören, schreiben, vergleichen. Schwierige Wörter kommen öfter dran.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-ueben" aria-selected="true">Üben</button>
-    <button role="tab" id="t-woerter" aria-selected="false">Wörter &amp; Fortschritt</button>
+    <button role="tab" id="t-heft" aria-selected="false">Mein Heft</button>
+    <button role="tab" id="t-woerter" aria-selected="false">Für Eltern</button>
   </div>
 </div></header>
 
@@ -164,6 +192,14 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 <section id="v-ueben">
   <div class="page imp" id="impBox" hidden></div>
   <div class="page" id="practice"></div>
+</section>
+
+<section id="v-heft" hidden>
+  <div class="page"><h2>Mein Wochenziel</h2><div id="week"></div></div>
+  <div class="page" id="rewardBox" hidden></div>
+  <div class="page"><h2>Meine Stempel</h2><div class="stamps" id="stampGrid"></div></div>
+  <div class="page"><h2>Abzeichen</h2><div id="badges"></div></div>
+  <div class="page"><h2>Meine Sammlung</h2><p id="collInfo" style="margin-top:0"></p><div class="chips" id="collChips"></div></div>
 </section>
 
 <section id="v-woerter" hidden>
@@ -190,6 +226,15 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
       <textarea id="pImp" style="min-height:70px" spellcheck="false"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="pImpB">Übernehmen</button><span class="small" id="pImpMsg"></span></div>
     </details>
+  </div>
+  <div class="page">
+    <h2>Erfolge</h2>
+    <div id="newAch"></div>
+    <h3 class="h3">Belohnung (freiwillig)</h3>
+    <p class="small" style="margin-top:0">Die App zeigt nur an, wie viele Stempel noch fehlen – die Belohnung selbst kommt von euch.</p>
+    <div class="pform rform"><label for="rN">Für so viele Stempel</label><input id="rN" type="number" min="1" max="200" inputmode="numeric">
+      <label for="rT">gibt es</label><input id="rT" autocomplete="off" placeholder="z. B. einen Ausflug in die Badi"></div>
+    <div class="row"><button class="btn" id="rSave">Speichern</button><button class="btn" id="rClaim" hidden>Belohnung eingelöst</button><span class="small" id="rMsg"></span></div>
   </div>
   <div class="page">
     <h2>Fortschritt</h2>
@@ -254,6 +299,7 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 
 <script src="analyse.js"></script>
 <script src="fsrs.js"></script>
+<script src="rewards.js"></script>
 <script>
 {
 const KEY='woerterheft-v2', KEY_V1='woerterheft-v1';
@@ -275,7 +321,7 @@ const fresh=()=>({v:2,own:[],prio:[],prog:{},stats:{},level:null,mode:'mix',offT
 const PRIO_DAYS=3;
 const cleanPrio=o=>({w:String(o.w),s:String(o.s||''),note:String(o.note||''),added:+o.added||Date.now(),streak:+o.streak||0,okDay:String(o.okDay||''),done:+o.done||0});
 const num=x=>+x||0;
-const F=window.FSRS;
+const F=window.FSRS,RW=window.Rewards;
 function cleanProg(p){const o={ok:num(p.ok),bad:num(p.bad),last:num(p.last)};
   if(Array.isArray(p.wrongs)&&p.wrongs.length)o.wrongs=p.wrongs.map(String).slice(0,3);
   const card=num(p.s)>0?{s:num(p.s),d:num(p.d)||5,due:num(p.due)}:F?.fromLevel({...o,lvl:num(p.lvl)});  // alter Zähler (lvl) → Wiederholungsplan
@@ -303,6 +349,10 @@ function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY_V1));if(d&&Array.isArray(d.words))return fromV1(d)}catch(e){}
   return fresh()}
 let st=load();
+/* Belohnungen (rewards.js): Wörter, die schon vorher sassen, kommen ohne Stempel in die Sammlung */
+function initRewards(){if(!RW)return;st.rw=RW.init(st.rw);
+  for(const[w,p]of Object.entries(st.prog))if(F&&F.isMature(p)&&!st.rw.coll[w])st.rw.coll[w]=p.last||Date.now()}
+initRewards();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 save();
 const prog=w=>st.prog[w]||(st.prog[w]={ok:0,bad:0,last:0});
@@ -475,7 +525,7 @@ function renderPractice(){
     $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
-    P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p><button class="btn pri" id="again">Neue Runde</button></div>`;
+    P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p>${endExtras()}<button class="btn pri" id="again">Neue Runde</button></div>`;
     $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();ses.phase='ask';renderPractice();speakCur()};return}
   const it=info(cur().w),own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
   const write=own
@@ -503,7 +553,10 @@ function renderPractice(){
   inp.focus({preventScroll:true});
 }
 function showFb(){const fb=$('fb');const it=info(cur().w);
-  if(ses.fb==='good'){fb.className='fb show good';fb.innerHTML=`<b class="t">Richtig!</b><div class="word">${esc(it.w)}</div>`}
+  if(ses.fb==='good'){const e=ses.newEarn||[];
+    fb.className='fb show good';fb.innerHTML=`<b class="t">Richtig!</b><div class="word">${esc(it.w)}</div>${
+      e.some(s=>s.k==='prio')?'<p class="small earn">Geschafft – dieses wichtige Wort sitzt jetzt. Neuer Stempel!</p>':
+      e.some(s=>s.k==='word')?'<p class="small earn">Das Wort sitzt jetzt – neu in deiner Sammlung!</p>':''}`}
   else if(ses.fb==='fixed'){fb.className='fb show good';fb.innerHTML=`<b class="t">Gut abgeschrieben.</b><p class="small" style="margin:0">Das Wort kommt später nochmal.</p>`}
   else{const m=marked(ses.wrong,it.w);const caseOnly=ses.wrong.toLowerCase()===it.w.toLowerCase();
     fb.className='fb show bad';fb.innerHTML=`<b class="t">Fast!</b><div class="small">Du hast geschrieben:</div><div class="word">${m.t||'–'}</div><div class="small" style="margin-top:8px">Richtig ist:</div><div class="word">${m.c}</div><p style="margin:10px 0 0">${caseOnly?'Achte auf die Gross- und Kleinschreibung. ':'Die gelben Buchstaben sind die schwierigen Stellen. '}Schreib das Wort jetzt einmal richtig ab.</p>`}}
@@ -521,7 +574,8 @@ function act(){
       if(F){const g=!ok?F.AGAIN:(ses.slow||ses.listens>=2)?F.HARD:F.GOOD;Object.assign(p,F.review(p.s?p:null,g,now))}
       p.last=now;st.ema=0.9*(st.ema??0.8)+0.1*(ok?1:0);
       if(A)A.Stats.record(st.stats,A.analyse(v,it.w,tagsFor(it.w)),v,it.w);
-      prioResult(it.w,ok,now);
+      const prioDone=prioResult(it.w,ok,now);
+      if(RW){const e=RW.onAnswer(st.rw,{w:it.w,now,mature:!!F&&F.isMature(p),prioDone});ses.earned=(ses.earned||[]).concat(e);ses.newEarn=e}
       save()}
     if(ok){ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
     else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
@@ -536,9 +590,11 @@ function prioResult(w,ok,now){const x=prioOf(w);if(!x||x.done)return;
   const day=new Date(now).toLocaleDateString('sv');                 // JJJJ-MM-TT, lokale Zeit
   if(!ok){x.streak=0;x.okDay='';return}
   if(x.okDay!==day){x.streak++;x.okDay=day}
-  if(x.streak>=PRIO_DAYS)x.done=now}
-function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.listens=0;ses.slow=false;
-  if(ses.pos>=ses.q.length){ses.phase='end';renderPractice();refreshList();return}
+  if(x.streak>=PRIO_DAYS){x.done=now;return true}}
+function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.listens=0;ses.slow=false;ses.newEarn=null;
+  if(ses.pos>=ses.q.length){
+    if(RW){ses.earned=(ses.earned||[]).concat(RW.onRoundEnd(st.rw,{now:Date.now(),stats:A?st.stats:{},rate:A?A.Stats.rate:()=>1,label:tagLabel}));save()}
+    ses.phase='end';renderPractice();refreshList();return}
   ses.phase='ask';renderPractice();speakCur()}
 
 /* ---------- Problemstellen (Elternansicht) ---------- */
@@ -621,16 +677,16 @@ $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.r
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
 
 /* Sicherung: Wörter, Fortschritt, Statistik und Auswahl (Stimme und Tastatur gehören zum Gerät) */
-const backup=()=>JSON.stringify({v:2,own:st.own,prio:st.prio,prog:st.prog,stats:st.stats,level:st.level,mode:st.mode,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
+const backup=()=>JSON.stringify({v:2,own:st.own,prio:st.prio,rw:st.rw,prog:st.prog,stats:st.stats,level:st.level,mode:st.mode,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
 $('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=backup();$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
 $('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
     if(d&&d.v===2)s=fromV2(d);else if(d&&Array.isArray(d.words))s=fromV1(d);else throw 0;
     for(const k of['rate','voice','kbd','guard'])s[k]=st[k];
-    st=s;save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
+    st=s;initRewards();save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
   catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
 let armed=false;
 $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
-  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';x.done=0});save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Die eigenen Wörter bleiben.'};
+  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';x.done=0});save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Eigene Wörter, Stempel und Sammlung bleiben.'};
 
 /* ---------- Prioritätswörter (Eltern) ---------- */
 const fmtDay=ts=>new Date(ts).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'});
@@ -682,20 +738,70 @@ function checkImportLink(){const m=location.hash.match(/prio=([A-Za-z0-9_-]+)/);
 
 /* Elternbereich: leichter Schutz durch Gedrückthalten – kein echtes Schloss */
 let parentOpen=false,holdT=null;
-function showParent(){const open=parentOpen||st.guard===false;$('gate').hidden=open;$('parent').hidden=!open}
+function showParent(){const open=parentOpen||st.guard===false;$('gate').hidden=open;$('parent').hidden=!open;if(open){markAchSeen();renderAch()}}
 const holdStart=e=>{if(e.type==='keydown'&&(e.repeat||(e.key!==' '&&e.key!=='Enter')))return;e.preventDefault();
-  $('holdB').classList.add('on');clearTimeout(holdT);holdT=setTimeout(()=>{parentOpen=true;$('holdB').classList.remove('on');showParent();refreshList()},2000)};
+  $('holdB').classList.add('on');clearTimeout(holdT);holdT=setTimeout(()=>{parentOpen=true;$('holdB').classList.remove('on');refreshList();showParent()},2000)};
 const holdEnd=()=>{clearTimeout(holdT);$('holdB').classList.remove('on')};
 $('holdB').addEventListener('pointerdown',holdStart);$('holdB').addEventListener('keydown',holdStart);
 for(const ev of['pointerup','pointerleave','pointercancel','keyup'])$('holdB').addEventListener(ev,holdEnd);
 $('holdB').addEventListener('contextmenu',e=>e.preventDefault());
 $('guardC').onchange=e=>{st.guard=e.target.checked;save()};
 
+/* ---------- Mein Heft: Stempel, Abzeichen, Sammlung, Wochenziel ---------- */
+const STAMP_INK={day:'#1f4fb8',word:'#18764a',prio:'#c22c38',week:'#7a3db8',better:'#c26a12',badge:'#b8860b'};
+function stampHtml(s,fresh){const rot=Math.round((s.at/997)%11)-5;
+  return`<div class="stamp${fresh?' fresh':''}${s.t.length>8?' long':''}" style="--rot:${rot}deg;--ink:${STAMP_INK[s.k]||'#1f4fb8'}"><b>${esc(s.t)}</b>${s.d?`<span>${esc(s.d)}</span>`:''}<small>${new Date(s.at).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</small></div>`}
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+function weekHtml(){if(!RW)return'';const w=RW.weekProgress(st.rw,Date.now());
+  return`<div class="wk">${w.days.map((d,i)=>`<span class="${d?'on':''}" aria-label="${WD[i]}${d?' geübt':''}">${d?'✓':''}<i>${WD[i]}</i></span>`).join('')}</div>
+    <p style="margin:8px 0 0">${w.reached?'<b>Wochenziel erreicht!</b> Alles Weitere ist ein Bonus.':`Diese Woche: ${w.done} von ${w.goal} Tagen.`}</p>`}
+function endExtras(){if(!RW)return'';const e=ses.earned||[];const r=RW.rewardProgress(st.rw);
+  return(e.length?`<p style="margin:16px 0 6px"><b>${e.length===1?'Neuer Stempel':'Neue Stempel'}</b></p><div class="stamps center">${e.map(s=>stampHtml(s,true)).join('')}</div>`:'')+
+    `<div class="endweek">${weekHtml()}</div>`+
+    (r?`<p class="small">${r.reached?`Du hast genug Stempel für: <b>${esc(r.text)}</b> – zeig es deinen Eltern!`:`Noch ${r.left} Stempel bis: ${esc(r.text)}`}</p>`:'')}
+function renderHeft(){if(!RW)return;
+  $('week').innerHTML=weekHtml()+`<p class="small" style="margin:14px 0 6px">Mein Ziel: an so vielen Tagen pro Woche üben</p>
+    <div class="seg" role="radiogroup" aria-label="Wochenziel">${[1,2,3,4,5,6,7].map(n=>`<button role="radio" aria-checked="${st.rw.goal===n}" data-goal="${n}">${n}</button>`).join('')}</div>`;
+  $('week').querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{st.rw.goal=+b.dataset.goal;save();renderHeft()});
+  const r=RW.rewardProgress(st.rw);$('rewardBox').hidden=!r;
+  if(r)$('rewardBox').innerHTML=`<h2>Belohnung</h2><p>${r.reached?`<b>Geschafft!</b> Du hast genug Stempel für: <b>${esc(r.text)}</b>. Zeig es deinen Eltern!`:`Noch <b>${r.left}</b> Stempel bis: <b>${esc(r.text)}</b>`}</p><div class="bar rb"><i style="width:${Math.round(r.have/r.need*100)}%"></i></div>`;
+  const ss=[...st.rw.stamps].reverse();
+  $('stampGrid').innerHTML=ss.length?ss.slice(0,60).map(s=>stampHtml(s)).join('')+(ss.length>60?`<p class="small">… und ${ss.length-60} weitere.</p>`:'')
+    :'<p class="small">Noch keine Stempel. Den ersten gibt es nach deiner ersten Runde!</p>';
+  const got=Object.entries(st.rw.badges).sort((a,b)=>b[1]-a[1]);
+  const way=Object.entries(st.stats).filter(([t,s])=>t!=='other'&&!st.rw.badges[t]&&s.n>0).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
+  $('badges').innerHTML=(got.length?`<div class="badges">${got.map(([t])=>`<div class="badge"><b>${esc(tagLabel(t))}</b><span>Profi</span></div>`).join('')}</div>`
+      :'<p class="small" style="margin-top:0">Ein Abzeichen gibt es, wenn ein Rechtschreibmuster richtig gut sitzt – nicht nach einer guten Runde, sondern wenn es über längere Zeit klappt.</p>')+
+    (way.length?`<p class="small" style="margin:12px 0 4px">Auf dem Weg zu:</p><ul class="way">${way.map(([t,s])=>`<li>${esc(tagLabel(t))} <span class="small">${s.n<RW.BADGE_N?`noch ${RW.BADGE_N-s.n} Versuche`:'weiter üben, bald geschafft'}</span></li>`).join('')}</ul>`:'');
+  const coll=Object.entries(st.rw.coll).sort((a,b)=>b[1]-a[1]);
+  $('collInfo').innerHTML=coll.length?`<b>${coll.length}</b> ${coll.length===1?'Wort sitzt':'Wörter sitzen'} – so viele hast du schon richtig gut im Kopf.`:'Hier sammeln sich die Wörter, die richtig gut sitzen.';
+  $('collChips').innerHTML=coll.map(([w])=>`<span class="chip">${esc(w)}</span>`).join('')}
+
+/* Elternbereich: neue Erfolge seit dem letzten Besuch, Belohnung festlegen */
+let achNew=[];
+function markAchSeen(){if(!RW)return;achNew=st.rw.stamps.filter(s=>s.at>st.rw.seenParent);st.rw.seenParent=Date.now();save()}
+function renderAch(){if(!RW){$('newAch').innerHTML='';return}
+  const badgesNew=achNew.filter(s=>s.k==='badge'||s.k==='better'),words=achNew.filter(s=>s.k==='word').map(s=>s.d);
+  $('newAch').innerHTML=achNew.length?`<p style="margin-top:0">Neu seit dem letzten Besuch: <b>${achNew.length} ${achNew.length===1?'Stempel':'Stempel'}</b>.${
+      badgesNew.length?` Besonders: ${badgesNew.map(s=>`${esc(s.t.replace('!',''))} bei «${esc(s.d)}»`).join(', ')}.`:''}${words.length?` Neu sicher: ${words.slice(0,8).map(esc).join(', ')}${words.length>8?' …':''}.`:''}</p>
+      <div class="stamps">${achNew.slice(-12).reverse().map(s=>stampHtml(s)).join('')}</div><p class="small">Ein Wort der Anerkennung wirkt oft mehr als jede Belohnung.</p>`
+    :`<p class="small" style="margin-top:0">Seit dem letzten Besuch nichts Neues. Insgesamt ${st.rw.stamps.length} Stempel, ${Object.keys(st.rw.badges).length} Abzeichen, ${Object.keys(st.rw.coll).length} Wörter in der Sammlung.</p>`;
+  const r=st.rw.reward;$('rN').value=r.n||'';$('rT').value=r.text;
+  const pr=RW.rewardProgress(st.rw);$('rClaim').hidden=!pr;
+  $('rMsg').textContent=pr?(pr.reached?'Erreicht!':`Noch ${pr.left} Stempel.`):''}
+$('rSave').onclick=()=>{if(!RW)return;const n=Math.max(0,Math.min(200,parseInt($('rN').value,10)||0)),text=clean($('rT').value);
+  const changed=n!==st.rw.reward.n||text!==st.rw.reward.text;st.rw.reward.n=n;st.rw.reward.text=text;
+  if(changed)st.rw.reward.from=st.rw.stamps.length;              // neue Belohnung: ab jetzt zählen
+  formDirty=false;save();renderAch();$('rMsg').textContent=n&&text?'Gespeichert. Ab jetzt wird gezählt.':'Keine Belohnung festgelegt.'};
+$('rClaim').onclick=()=>{if(!RW)return;RW.claimReward(st.rw);save();renderAch();$('rMsg').textContent='Eingelöst – es wird neu gezählt.'};
+
 /* ---------- Reiter ---------- */
-function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}
-  if(n==='ueben')parentOpen=false;                                   // beim Zurückwechseln wieder schützen
-  if(n==='woerter'){showParent();refreshList()}kbdShow()}
-$('t-ueben').onclick=()=>tab('ueben');$('t-woerter').onclick=()=>tab('woerter');
+function tab(n){for(const k of['ueben','heft','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}
+  if(n!=='woerter')parentOpen=false;                                 // beim Verlassen wieder schützen
+  if(n==='woerter'){refreshList();showParent()}
+  if(n==='heft')renderHeft();
+  kbdShow()}
+$('t-ueben').onclick=()=>tab('ueben');$('t-heft').onclick=()=>tab('heft');$('t-woerter').onclick=()=>tab('woerter');
 
 /* ---------- Updates ----------
    Der Service Worker lädt eine neue Version im Hintergrund. Übernommen wird sie nur in einem
@@ -704,7 +810,7 @@ $('t-ueben').onclick=()=>tab('ueben');$('t-woerter').onclick=()=>tab('woerter');
 const CHECK_MS=10*60*1000;
 const upd={reg:null,waiting:null,hadCtrl:!!navigator.serviceWorker?.controller,reloading:false,lastCheck:Date.now()};
 let formDirty=false;
-for(const id of['ta','restore','pw','ps','pn','pImp'])$(id).addEventListener('input',()=>formDirty=true);
+for(const id of['ta','restore','pw','ps','pn','pImp','rN','rT'])$(id).addEventListener('input',()=>formDirty=true);
 const safeNow=()=>(!ses||ses.phase==='start')&&!formDirty;
 function onWaiting(w){upd.waiting=w;maybeApply()}
 function maybeApply(){if(!upd.waiting)return;if(safeNow())applyUpdate();else $('upd').hidden=false}
