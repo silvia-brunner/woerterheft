@@ -1,0 +1,17 @@
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fehleranalyse
+        run: node tests/analyse.test.js
+      - name: Wortliste und Build
+        run: sh tools/build.sh test

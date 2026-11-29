@@ -112,6 +112,14 @@ body:has(.upd:not([hidden])) main{padding-bottom:120px}
 .k.go{flex:6 1 0;background:var(--cover);color:#fff;font:700 19px/1 "Atkinson Hyperlegible",system-ui,sans-serif}
 body.kbd-on main{padding-bottom:calc(var(--kbdh,240px) + 28px)}
 body.kbd-on .upd{bottom:calc(var(--kbdh,240px) + 10px)}
+ul.pl{list-style:none;margin:0;padding:0}
+ul.pl li{padding:12px 0;border-bottom:1px solid var(--line)}
+ul.pl .ph{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+ul.pl .bar{height:10px;border-radius:5px;background:var(--line);margin:6px 0;overflow:hidden}
+ul.pl .bar i{display:block;height:100%;background:var(--bad);border-radius:5px}
+ul.pl p{margin:4px 0 0}
+ul.pl .ex{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700}
+ul.pl .ex s{color:var(--bad);font-weight:400}
 [hidden]{display:none!important}
 @media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}}
@@ -137,6 +145,12 @@ body.kbd-on .upd{bottom:calc(var(--kbdh,240px) + 10px)}
     <h2>Fortschritt</h2>
     <div class="stats" id="stats"></div>
     <ul class="wl" id="wl"></ul>
+  </div>
+  <div class="page">
+    <h2>Problemstellen</h2>
+    <p class="small" style="margin-top:0">Welche Rechtschreibmuster machen gerade Mühe? Gezählt wird der erste Versuch bei jedem Wort; neuere Versuche zählen mehr.</p>
+    <ul class="pl" id="probs"></ul>
+    <p class="small" id="strong" hidden></p>
   </div>
   <div class="page">
     <h2>Wörter bearbeiten</h2>
@@ -176,6 +190,7 @@ body.kbd-on .upd{bottom:calc(var(--kbdh,240px) + 10px)}
 <div id="kbd" role="group" aria-label="Tastatur" hidden></div>
 <div class="upd" id="upd" role="status" hidden><span>Neue Version bereit. Sie wird geladen, sobald du fertig bist.</span><button class="btn" id="updB">Jetzt laden</button></div>
 
+<script src="analyse.js"></script>
 <script>
 {
 const KEY='woerterheft-v1', MASTER=4, PER=10;
@@ -188,7 +203,15 @@ const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.words))return d}catch(e){}
   return{words:SAMPLE.map(([w,s])=>mk(w,s)),sample:true,rate:0.85,voice:''}}
-let st=load();
+let st=load();st.stats=st.stats||{};
+
+/* ---------- Muster je Wort (eingebaute Liste, sonst automatisch erkannt) ---------- */
+const A=window.Analyse||null;
+let BUILTIN=new Map(),TAGINFO={};
+fetch('words/de-ch.json').then(r=>r.json()).then(d=>{BUILTIN=new Map(d.words.map(e=>[e.w,e]));TAGINFO=d.meta.tags;
+  if(!$('v-woerter').hidden)refreshList()}).catch(()=>{});
+const tagsFor=w=>BUILTIN.get(w)?.tags||(A?A.tagWord(w):[]);
+const tagLabel=t=>t==='other'?'andere Stellen':TAGINFO[t]?.label||t;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
 /* ---------- Sprache ---------- */
@@ -326,8 +349,9 @@ function act(){
   if(ses.phase==='ask'){
     const ok=v===it.w,c=cur();
     if(!c.retry){ses.res[ses.pos]=ok;it.last=Date.now();
-      if(ok){it.lvl++;it.ok++}else{it.lvl=0;it.bad++;}
-      if(st.sample&&ses.pos===0){} save()}
+      if(ok){it.lvl++;it.ok++}else{it.lvl=0;it.bad++;it.wrongs=[v,...(it.wrongs||[]).filter(x=>x!==v)].slice(0,3)}
+      if(A)A.Stats.record(st.stats,A.analyse(v,it.w,tagsFor(it.w)),v,it.w);
+      save()}
     if(ok){ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
     else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
   }else if(ses.phase==='fix'){
@@ -340,12 +364,26 @@ function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';
   if(ses.pos>=ses.q.length){ses.phase='end';renderPractice();refreshList();return}
   ses.phase='ask';renderPractice();speakCur()}
 
+/* ---------- Problemstellen (Elternansicht) ---------- */
+function renderProblems(){
+  if(!A){$('probs').innerHTML='';return}
+  const rank=A.Stats.ranking(st.stats);
+  $('probs').innerHTML=rank.length?rank.map(r=>{const pct=Math.round(r.rate*100),h=TAGINFO[r.t]?.hint;
+    return`<li><div class="ph"><b>${esc(tagLabel(r.t))}</b><span class="small">${r.err} von ${r.n} falsch</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      ${h?`<p class="small">${esc(h)}</p>`:''}
+      <p class="ex">${r.ex.map(e=>`<span><s>${esc(e.w)}</s> → ${esc(e.c)}</span>`).join('')}</p></li>`}).join('')
+    :'<li class="small">Noch zu wenig geübt. Nach ein paar Runden erscheinen hier die Muster, die am meisten Mühe machen.</li>';
+  const strong=Object.entries(st.stats).filter(([t,s])=>t!=='other'&&s.n>=3&&A.Stats.rate(s)<0.2).map(([t])=>tagLabel(t));
+  $('strong').hidden=!strong.length;$('strong').textContent=strong.length?'Sitzt schon gut: '+strong.join(', ')+'.':''}
+
 /* ---------- Wortliste ---------- */
 function refreshList(){
   const n=st.words.length,m=st.words.filter(w=>w.lvl>=MASTER).length;
   $('stats').innerHTML=`<div><b>${n}</b><span>Wörter</span></div><div><b>${m}</b><span>sitzen</span></div><div><b>${n-m}</b><span>in Arbeit</span></div>`;
   const order=st.words.map((w,i)=>({w,i})).sort((a,b)=>a.w.lvl-b.w.lvl||b.w.bad-a.w.bad);
-  $('wl').innerHTML=order.map(({w,i})=>`<li><button class="ic" data-say="${i}" aria-label="${esc(w.w)} anhören">${SPK}</button><span class="w">${esc(w.w)}<small>${w.lvl>=MASTER?'sitzt':w.ok+w.bad?`${w.ok}× richtig, ${w.bad}× falsch`:'noch nicht geübt'}</small></span><span class="pips" title="${Math.min(w.lvl,MASTER)} von ${MASTER}">${[0,1,2,3].map(k=>`<i class="${w.lvl>k?'on':''}"></i>`).join('')}</span><button class="ic" data-del="${i}" aria-label="${esc(w.w)} löschen">${DEL}</button></li>`).join('')||'<li class="small">Noch keine Wörter.</li>';
+  $('wl').innerHTML=order.map(({w,i})=>`<li><button class="ic" data-say="${i}" aria-label="${esc(w.w)} anhören">${SPK}</button><span class="w">${esc(w.w)}<small>${w.lvl>=MASTER?'sitzt':w.ok+w.bad?`${w.ok}× richtig, ${w.bad}× falsch`:'noch nicht geübt'}${w.wrongs?.length&&w.lvl<MASTER?` · zuletzt: ${w.wrongs.map(esc).join(', ')}`:''}</small></span><span class="pips" title="${Math.min(w.lvl,MASTER)} von ${MASTER}">${[0,1,2,3].map(k=>`<i class="${w.lvl>k?'on':''}"></i>`).join('')}</span><button class="ic" data-del="${i}" aria-label="${esc(w.w)} löschen">${DEL}</button></li>`).join('')||'<li class="small">Noch keine Wörter.</li>';
+  renderProblems();
   $('ta').value=st.words.map(w=>w.s?`${w.w} | ${w.s}`:w.w).join('\n');formDirty=false;
   $('samplenote').hidden=!st.sample;
   $('kbdSel').value=st.kbd||'auto';
@@ -364,13 +402,14 @@ $('voice').onchange=e=>{st.voice=e.target.value;save()};
 $('kbdSel').onchange=e=>{st.kbd=e.target.value;save();renderPractice()};
 $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal'};
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
-$('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({words:st.words}));$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=JSON.stringify({words:st.words});$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
+$('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({words:st.words,stats:st.stats}));$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=JSON.stringify({words:st.words,stats:st.stats});$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
 $('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);if(!Array.isArray(d.words))throw 0;
-  st.words=d.words.filter(w=>w&&typeof w.w==='string').map(w=>({...mk(String(w.w),String(w.s||'')),lvl:+w.lvl||0,ok:+w.ok||0,bad:+w.bad||0,last:+w.last||0}));
+  st.words=d.words.filter(w=>w&&typeof w.w==='string').map(w=>({...mk(String(w.w),String(w.s||'')),lvl:+w.lvl||0,ok:+w.ok||0,bad:+w.bad||0,last:+w.last||0,...(Array.isArray(w.wrongs)?{wrongs:w.wrongs.map(String).slice(0,3)}:{})}));
+  st.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
   st.sample=false;save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
 let armed=false;
 $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
-  st.words.forEach(w=>{w.lvl=0;w.ok=0;w.bad=0;w.last=0});save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt.'};
+  st.words.forEach(w=>{w.lvl=0;w.ok=0;w.bad=0;w.last=0;delete w.wrongs});st.stats={};save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt.'};
 
 /* ---------- Reiter ---------- */
 function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}if(n==='woerter')refreshList();kbdShow()}
