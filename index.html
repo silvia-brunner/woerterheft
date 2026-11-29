@@ -136,6 +136,15 @@ ul.tl details{margin:0 0 4px 32px}ul.tl summary{min-height:32px}
 .chip.off{color:var(--muted);text-decoration:line-through;background:var(--bg)}
 .lnk{font:inherit;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
 details.how{margin:0 0 10px}details.how p{margin:6px 0}
+.pform input{width:100%;font:inherit;padding:10px 12px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);margin-bottom:10px}
+.pform label{margin:0 0 4px}
+.okc{color:var(--good)}
+.ic.star[aria-pressed=true]{color:#d9a514}.ic.star[aria-pressed=true] svg{fill:var(--mark)}
+.hold{position:relative;overflow:hidden;width:100%;max-width:420px;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold span{position:relative;z-index:1}
+.hold i{position:absolute;inset:0;width:0;background:rgba(255,255,255,.28)}
+.hold.on i{width:100%;transition:width 2s linear}
+.imp{border:3px solid var(--mark)}
 [hidden]{display:none!important}
 @media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}}
@@ -153,10 +162,35 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 
 <main>
 <section id="v-ueben">
+  <div class="page imp" id="impBox" hidden></div>
   <div class="page" id="practice"></div>
 </section>
 
 <section id="v-woerter" hidden>
+  <div class="page gate" id="gate">
+    <h2>Elternbereich</h2>
+    <p>Hier stehen Fortschritt, Problemstellen, Wortlisten und Einstellungen.</p>
+    <button class="btn pri hold" id="holdB"><span>Zum Öffnen 2 Sekunden gedrückt halten</span><i></i></button>
+  </div>
+  <div id="parent">
+  <div class="page">
+    <h2>Prioritätswörter</h2>
+    <p class="small" style="margin-top:0">Wörter, die gerade wichtig sind – zum Beispiel aus einem Diktat oder den Hausaufgaben. Sie kommen in jeder Runde zuerst dran (höchstens die halbe Runde), bis sie an drei verschiedenen Tagen auf Anhieb richtig waren. Danach übt die App sie normal weiter. Auch in der Liste unten lässt sich jedes Wort mit dem Stern zur Priorität machen.</p>
+    <div class="pform">
+      <label for="pw">Wort</label><input id="pw" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="ps">Beispielsatz <span class="small">(wenn das Wort allein nicht eindeutig ist)</span></label><input id="ps" autocomplete="off" spellcheck="false">
+      <label for="pn">Notiz für dich <span class="small">(z. B. «im Diktat als Fahrad»)</span></label><input id="pn" autocomplete="off">
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="pAdd">Hinzufügen</button><span class="small" id="pMsg"></span></div>
+    </div>
+    <ul class="wl" id="pl"></ul>
+    <details id="pShare"><summary>Auf ein anderes Gerät übertragen</summary>
+      <p class="small">Prioritätswörter auf dem eigenen Handy eintragen und dann ans Gerät des Kindes schicken. Den Link dort öffnen – oder, falls die App auf dem Home-Bildschirm liegt, den Link hier einfügen.</p>
+      <div class="row"><button class="btn" id="pLink">Link teilen</button><span class="small" id="pLinkMsg"></span></div>
+      <label for="pImp" style="margin-top:12px">Link oder Code einfügen</label>
+      <textarea id="pImp" style="min-height:70px" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="pImpB">Übernehmen</button><span class="small" id="pImpMsg"></span></div>
+    </details>
+  </div>
   <div class="page">
     <h2>Fortschritt</h2>
     <div class="stats" id="stats"></div>
@@ -209,7 +243,9 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
       <textarea id="restore" style="min-height:90px" spellcheck="false"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="restB">Sicherung laden</button><button class="btn" id="resetB">Fortschritt zurücksetzen</button><span class="small" id="restMsg"></span></div>
     </details>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="guardC"> Elternbereich schützen (2 Sekunden gedrückt halten)</label>
     <p class="small ver" id="ver"></p>
+  </div>
   </div>
 </section>
 </main>
@@ -224,6 +260,7 @@ const KEY='woerterheft-v2', KEY_V1='woerterheft-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/></svg>';
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
 
 /* ---------- Gespeicherte Daten (Version 2) ----------
@@ -233,7 +270,10 @@ const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
    level: Klassenstufe 1–3 für die eingebaute Liste · mode: 'mix' (alle) oder 'own' (nur eigene)
    offTags/offWords: ausgeschaltete Muster und Wörter der eingebauten Liste
    Die Daten der Version 1 bleiben unter ihrem alten Schlüssel unangetastet liegen. */
-const fresh=()=>({v:2,own:[],prog:{},stats:{},level:null,mode:'mix',offTags:[],offWords:[],per:10,ema:0.8,rate:0.85,voice:'',kbd:'auto'});
+const fresh=()=>({v:2,own:[],prio:[],prog:{},stats:{},level:null,mode:'mix',offTags:[],offWords:[],per:10,ema:0.8,rate:0.85,voice:'',kbd:'auto',guard:true});
+/* Prioritätswort der Eltern: {w,s,note,added,streak,okDay,done} – «done» (Zeitpunkt) nach PRIO_DAYS Tagen auf Anhieb richtig */
+const PRIO_DAYS=3;
+const cleanPrio=o=>({w:String(o.w),s:String(o.s||''),note:String(o.note||''),added:+o.added||Date.now(),streak:+o.streak||0,okDay:String(o.okDay||''),done:+o.done||0});
 const num=x=>+x||0;
 const F=window.FSRS;
 function cleanProg(p){const o={ok:num(p.ok),bad:num(p.bad),last:num(p.last)};
@@ -254,7 +294,8 @@ function fromV2(d){const s={...fresh(),...d};
   s.prog={};for(const[w,p]of Object.entries(d.prog||{}))if(p&&typeof p==='object')s.prog[w]=cleanProg(p);
   s.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
   s.level=[1,2,3].includes(d.level)?d.level:null;s.mode=d.mode==='own'?'own':'mix';
-  s.per=[5,10,15,20].includes(d.per)?d.per:10;s.ema=num(d.ema)||0.8;
+  s.per=[5,10,15,20].includes(d.per)?d.per:10;s.ema=num(d.ema)||0.8;s.guard=d.guard!==false;
+  s.prio=(Array.isArray(d.prio)?d.prio:[]).filter(o=>o&&typeof o.w==='string'&&o.w).map(cleanPrio);
   s.offTags=Array.isArray(d.offTags)?d.offTags.map(String):[];s.offWords=Array.isArray(d.offWords)?d.offWords.map(String):[];
   return s}
 function load(){
@@ -280,7 +321,8 @@ const tagsFor=w=>BUILTIN.get(w)?.tags||(A?A.tagWord(w):[]);
 const tagLabel=t=>t==='other'?'andere Stellen':TAGINFO[t]?.label||t;
 const ownMap=()=>new Map(st.own.map(o=>[o.w,o]));
 /* Wort mit Beispielsatz: ein eigener Satz hat Vorrang vor dem eingebauten */
-function info(w){const o=ownMap().get(w),b=BUILTIN.get(w);return{w,s:o?.s||b?.s||'',own:!!o,lvl:b?.lvl||0}}
+const prioOf=w=>st.prio.find(x=>x.w===w);
+function info(w){const o=ownMap().get(w),pr=prioOf(w),b=BUILTIN.get(w);return{w,s:o?.s||pr?.s||b?.s||'',own:!!o,prio:!!pr,lvl:b?.lvl||0}}
 /* Alle Wörter, die gerade geübt werden können */
 function pool(){
   const out=new Map(),offT=new Set(st.offTags),offW=new Set(st.offWords);
@@ -288,6 +330,7 @@ function pool(){
     if(e.lvl>(st.level||1)||offW.has(e.w)||e.tags.some(t=>offT.has(t.t)))continue;
     out.set(e.w,{w:e.w,own:false,lvl:e.lvl})}
   for(const o of st.own)out.set(o.w,{w:o.w,own:true,lvl:BUILTIN.get(o.w)?.lvl||0});
+  for(const x of st.prio)if(!out.has(x.w))out.set(x.w,{w:x.w,own:true,lvl:BUILTIN.get(x.w)?.lvl||0});   // Prioritätswörter immer
   return[...out.values()]}
 
 /* ---------- Sprache ---------- */
@@ -327,7 +370,10 @@ function pickWeighted(items,weight,n){const out=[],rest=items.map(x=>({x,wt:weig
   while(out.length<n&&rest.length){let r=Math.random()*rest.reduce((a,b)=>a+b.wt,0),k=0;
     while(k<rest.length-1&&(r-=rest[k].wt)>0)k++;out.push(rest.splice(k,1)[0].x)}return out}
 function newSession(){
-  const P=pool(),now=Date.now(),per=st.per||10,ema=st.ema??0.8;
+  const all=Number(st.per)||10,now=Date.now(),ema=st.ema??0.8;
+  // Prioritätswörter der Eltern zuerst – höchstens die halbe Runde, die ältesten zuerst
+  const pq=st.prio.filter(x=>!x.done).sort((a,b)=>a.added-b.added).slice(0,Math.floor(all/2)).map(x=>x.w),pset=new Set(pq);
+  const P=pool().filter(x=>!pset.has(x.w)),per=all-pq.length;
   const r=w=>F?F.recall(st.prog[w],now):0;
   const due=P.filter(x=>seen(x.w)&&(!F||F.isDue(st.prog[x.w],now))).sort((a,b)=>r(a.w)-r(b.w));
   const unseen=P.filter(x=>!seen(x.w));
@@ -340,9 +386,9 @@ function newSession(){
   const neu=pickWeighted(unseen,x=>(x.own?4:1)*lvW(x)*(1+3*weakness(x.w)),per-rev.length);
   const taken=new Set([...rev,...neu].map(x=>x.w));
   const ahead=P.filter(x=>seen(x.w)&&!taken.has(x.w)).sort((a,b)=>r(a.w)-r(b.w)).slice(0,per-taken.size);
-  const q=interleave(shuffle([...rev,...neu,...ahead].map(x=>x.w)));
+  const q=[...pq,...interleave(shuffle([...rev,...neu,...ahead].map(x=>x.w)))];
   ses={q:q.map(w=>({w,retry:false})),pos:0,res:q.map(()=>null),first:q.length,phase:'start',typed:'',
-    plan:{due:rev.length,neu:neu.length,ahead:ahead.length},listens:0,slow:false};
+    plan:{prio:pq.length,due:rev.length,neu:neu.length,ahead:ahead.length},listens:0,slow:false};
 }
 /* Nicht zweimal hintereinander dasselbe Hauptmuster */
 function interleave(ws){const main=w=>tagsFor(w)[0]?.t||'';const out=[],rest=[...ws];
@@ -424,7 +470,7 @@ function renderPractice(){
     const modes=st.own.length?`<div class="seg" role="radiogroup" aria-label="Welche Wörter?">
         <button role="radio" aria-checked="${st.mode!=='own'}" data-mode="mix">Alle Wörter</button>
         <button role="radio" aria-checked="${st.mode==='own'}" data-mode="own">Nur meine Wörter (${st.own.length})</button></div>`:'';
-    P.innerHTML=`<h2>Bereit?</h2>${modes}<p>Du hörst ${ses.first} Wörter${ses.plan?.due?` – ${ses.plan.due} davon zum Wiederholen`:''}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
+    P.innerHTML=`<h2>Bereit?</h2>${modes}<p>Du hörst ${ses.first} Wörter${ses.plan?.due?` – ${ses.plan.due} davon zum Wiederholen`:''}${ses.plan?.prio?`${ses.plan.due?' und':' –'} ${ses.plan.prio} besonders wichtige zuerst`:''}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
     P.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(st.mode===b.dataset.mode)return;st.mode=b.dataset.mode;save();ses=null;renderPractice()});
     $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};maybeApply();return}
   if(ses.phase==='end'){
@@ -475,6 +521,7 @@ function act(){
       if(F){const g=!ok?F.AGAIN:(ses.slow||ses.listens>=2)?F.HARD:F.GOOD;Object.assign(p,F.review(p.s?p:null,g,now))}
       p.last=now;st.ema=0.9*(st.ema??0.8)+0.1*(ok?1:0);
       if(A)A.Stats.record(st.stats,A.analyse(v,it.w,tagsFor(it.w)),v,it.w);
+      prioResult(it.w,ok,now);
       save()}
     if(ok){ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
     else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
@@ -484,6 +531,12 @@ function act(){
     else{inp.value='';inp.placeholder='Schau genau hin und versuch es nochmal';inp.focus()}
   }
 }
+/* Prioritätswort: auf Anhieb richtig an PRIO_DAYS verschiedenen Tagen in Folge → erledigt */
+function prioResult(w,ok,now){const x=prioOf(w);if(!x||x.done)return;
+  const day=new Date(now).toLocaleDateString('sv');                 // JJJJ-MM-TT, lokale Zeit
+  if(!ok){x.streak=0;x.okDay='';return}
+  if(x.okDay!==day){x.streak++;x.okDay=day}
+  if(x.streak>=PRIO_DAYS)x.done=now}
 function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.listens=0;ses.slow=false;
   if(ses.pos>=ses.q.length){ses.phase='end';renderPractice();refreshList();return}
   ses.phase='ask';renderPractice();speakCur()}
@@ -518,14 +571,16 @@ function refreshList(){
     const note=(mature(w)?'sitzt':x.ok+x.bad?`${x.ok}× richtig, ${x.bad}× falsch`:'noch nicht geübt')+when(x);
     const last=x.wrongs?.length&&!mature(w)?` · zuletzt: ${x.wrongs.map(esc).join(', ')}`:'';
     const off=!inPool.has(w)&&st.mode!=='own'?' · gerade ausgeschaltet':'';
-    return`<li><button class="ic" data-say="${esc(w)}" aria-label="${esc(w)} anhören">${SPK}</button><span class="w">${esc(w)}${o?' <em class="tag">eigenes</em>':''}<small>${note}${last}${off}</small></span><span class="pips" title="${x.s?`merkt sich das Wort etwa ${Math.round(x.s)} Tage`:'noch nicht geübt'}">${[0,1,2,3].map(k=>`<i class="${(F?F.pips(x):0)>k?'on':''}"></i>`).join('')}</span>${o?`<button class="ic" data-del="${esc(w)}" aria-label="${esc(w)} aus meinen Wörtern löschen">${DEL}</button>`:'<span class="ic" aria-hidden="true"></span>'}</li>`}).join('')
+    return`<li><button class="ic" data-say="${esc(w)}" aria-label="${esc(w)} anhören">${SPK}</button><span class="w">${esc(w)}${o?' <em class="tag">eigenes</em>':''}<small>${note}${last}${off}</small></span><span class="pips" title="${x.s?`merkt sich das Wort etwa ${Math.round(x.s)} Tage`:'noch nicht geübt'}">${[0,1,2,3].map(k=>`<i class="${(F?F.pips(x):0)>k?'on':''}"></i>`).join('')}</span><button class="ic star" data-star="${esc(w)}" aria-pressed="${!!prioOf(w)}" aria-label="${esc(w)} als Prioritätswort ${prioOf(w)?'entfernen':'markieren'}">${STAR}</button>${o?`<button class="ic" data-del="${esc(w)}" aria-label="${esc(w)} aus meinen Wörtern löschen">${DEL}</button>`:'<span class="ic" aria-hidden="true"></span>'}</li>`}).join('')
     ||'<li class="small">Noch nichts geübt.</li>';
-  renderProblems();renderBuiltin();
+  renderPrio();renderProblems();renderBuiltin();
+  $('guardC').checked=st.guard!==false;
   $('ta').value=st.own.map(o=>o.s?`${o.w} | ${o.s}`:o.w).join('\n');formDirty=false;
   $('kbdSel').value=st.kbd||'auto';$('perSel').value=String(st.per||10);
   $('rate').value=st.rate;$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal';
 }
-$('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),d=e.target.closest('[data-del]');
+$('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),d=e.target.closest('[data-del]'),sr=e.target.closest('[data-star]');
+  if(sr){const w=sr.dataset.star;if(prioOf(w))st.prio=st.prio.filter(x=>x.w!==w);else st.prio.push(cleanPrio({w}));save();refreshList();resetIfIdle();return}
   if(s){const w=info(s.dataset.say);say([w.w,w.s])}
   if(d){st.own=st.own.filter(o=>o.w!==d.dataset.del);save();refreshList();resetIfIdle()}});
 $('saveW').onclick=()=>{
@@ -566,19 +621,80 @@ $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.r
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
 
 /* Sicherung: Wörter, Fortschritt, Statistik und Auswahl (Stimme und Tastatur gehören zum Gerät) */
-const backup=()=>JSON.stringify({v:2,own:st.own,prog:st.prog,stats:st.stats,level:st.level,mode:st.mode,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
+const backup=()=>JSON.stringify({v:2,own:st.own,prio:st.prio,prog:st.prog,stats:st.stats,level:st.level,mode:st.mode,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
 $('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=backup();$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
 $('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
     if(d&&d.v===2)s=fromV2(d);else if(d&&Array.isArray(d.words))s=fromV1(d);else throw 0;
-    for(const k of['rate','voice','kbd'])s[k]=st[k];
+    for(const k of['rate','voice','kbd','guard'])s[k]=st[k];
     st=s;save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
   catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
 let armed=false;
 $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
-  st.prog={};st.stats={};st.ema=0.8;save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Die eigenen Wörter bleiben.'};
+  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';x.done=0});save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Die eigenen Wörter bleiben.'};
+
+/* ---------- Prioritätswörter (Eltern) ---------- */
+const fmtDay=ts=>new Date(ts).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'});
+function renderPrio(){
+  const list=[...st.prio].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.added-b.added);
+  $('pl').innerHTML=list.map(x=>{const p=st.prio.indexOf(x);
+    const status=x.done?`<b class="okc">sitzt</b> seit ${fmtDay(x.done)}`:`${x.streak} von ${PRIO_DAYS} Tagen richtig`;
+    return`<li><button class="ic" data-psay="${p}" aria-label="${esc(x.w)} anhören">${SPK}</button><span class="w">${esc(x.w)}<small>${status} · seit ${fmtDay(x.added)}${x.note?` · ${esc(x.note)}`:''}</small></span><button class="ic" data-pdel="${p}" aria-label="${esc(x.w)} aus den Prioritätswörtern löschen">${DEL}</button></li>`}).join('')
+    ||'<li class="small">Noch keine Prioritätswörter.</li>'}
+function addPrio(items){let n=0;
+  for(const it of items){const w=clean(String(it.w||'')).replace(/ß/g,'ss');if(!w)continue;
+    const s=clean(String(it.s||'')).replace(/ß/g,'ss'),note=clean(String(it.note||''));const old=prioOf(w);
+    if(old){if(s)old.s=s;if(note)old.note=note;continue}
+    st.prio.push(cleanPrio({w,s,note}));n++}
+  save();return n}
+$('pAdd').onclick=()=>{const n=addPrio([{w:$('pw').value,s:$('ps').value,note:$('pn').value}]);
+  $('pMsg').textContent=n?'Hinzugefügt.':$('pw').value.trim()?'Schon in der Liste – Satz und Notiz aktualisiert.':'Bitte ein Wort eingeben.';
+  if($('pw').value.trim()){$('pw').value=$('ps').value=$('pn').value='';formDirty=false}
+  setTimeout(()=>$('pMsg').textContent='',3000);refreshList();resetIfIdle();$('pw').focus()};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pAdd').click()}});
+$('pl').addEventListener('click',e=>{const s=e.target.closest('[data-psay]'),d=e.target.closest('[data-pdel]');
+  if(s){const x=st.prio[+s.dataset.psay];say([x.w,x.s])}
+  if(d){st.prio.splice(+d.dataset.pdel,1);save();refreshList();resetIfIdle()}});
+
+/* Übertragung: Link «…#prio=CODE» oder nur der Code; der Code ist das Wortpaket in Base64 */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function prioCode(){return b64e(JSON.stringify({p:st.prio.filter(x=>!x.done).map(x=>[x.w,x.s,x.note])}))}
+function parseCode(txt){const m=String(txt).trim().match(/(?:prio=)?([A-Za-z0-9_-]{8,})\s*$/);if(!m)return null;
+  try{const d=JSON.parse(b64d(m[1]));if(!Array.isArray(d.p))return null;
+    return d.p.filter(a=>Array.isArray(a)&&typeof a[0]==='string').map(a=>({w:a[0],s:a[1]||'',note:a[2]||''}))}catch(e){return null}}
+$('pLink').onclick=async()=>{
+  const items=st.prio.filter(x=>!x.done);if(!items.length){$('pLinkMsg').textContent='Keine offenen Prioritätswörter.';return}
+  const url=location.origin+location.pathname+'#prio='+prioCode(),text=`Prioritätswörter fürs Wörterheft: ${items.map(x=>x.w).join(', ')}`;
+  try{if(navigator.share){await navigator.share({title:'Mein Wörterheft',text,url});$('pLinkMsg').textContent='Geteilt.';return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);$('pLinkMsg').textContent='Link kopiert.'}
+  catch(e){$('pImp').value=url;$('pLinkMsg').textContent='Kopieren ging nicht – der Link steht unten im Feld.'}};
+$('pImpB').onclick=()=>{const items=parseCode($('pImp').value);
+  if(!items){$('pImpMsg').textContent='Das ist kein gültiger Link oder Code.';return}
+  const n=addPrio(items);$('pImp').value='';formDirty=false;$('pImpMsg').textContent=n?`${n} neue Wörter übernommen.`:'Alle Wörter waren schon in der Liste.';refreshList();resetIfIdle()};
+/* Link geöffnet: auf der Übungsseite nachfragen */
+function checkImportLink(){const m=location.hash.match(/prio=([A-Za-z0-9_-]+)/);if(!m)return;
+  const items=parseCode(m[1]),box=$('impBox');history.replaceState(null,'',location.pathname+location.search);
+  if(!items||!items.length)return;
+  box.innerHTML=`<h2>Neue Prioritätswörter</h2><p>${items.length} Wörter von einem anderen Gerät: <b>${items.map(x=>esc(x.w)).join(', ')}</b></p><div class="row"><button class="btn pri" id="impYes">Übernehmen</button><button class="btn" id="impNo">Nicht übernehmen</button></div>`;
+  box.hidden=false;
+  $('impYes').onclick=()=>{const n=addPrio(items);box.innerHTML=`<p><b>${n} Wörter übernommen.</b> Sie kommen ab der nächsten Runde zuerst dran.</p>`;setTimeout(()=>box.hidden=true,4000);resetIfIdle()};
+  $('impNo').onclick=()=>{box.hidden=true}}
+
+/* Elternbereich: leichter Schutz durch Gedrückthalten – kein echtes Schloss */
+let parentOpen=false,holdT=null;
+function showParent(){const open=parentOpen||st.guard===false;$('gate').hidden=open;$('parent').hidden=!open}
+const holdStart=e=>{if(e.type==='keydown'&&(e.repeat||(e.key!==' '&&e.key!=='Enter')))return;e.preventDefault();
+  $('holdB').classList.add('on');clearTimeout(holdT);holdT=setTimeout(()=>{parentOpen=true;$('holdB').classList.remove('on');showParent();refreshList()},2000)};
+const holdEnd=()=>{clearTimeout(holdT);$('holdB').classList.remove('on')};
+$('holdB').addEventListener('pointerdown',holdStart);$('holdB').addEventListener('keydown',holdStart);
+for(const ev of['pointerup','pointerleave','pointercancel','keyup'])$('holdB').addEventListener(ev,holdEnd);
+$('holdB').addEventListener('contextmenu',e=>e.preventDefault());
+$('guardC').onchange=e=>{st.guard=e.target.checked;save()};
 
 /* ---------- Reiter ---------- */
-function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}if(n==='woerter')refreshList();kbdShow()}
+function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}
+  if(n==='ueben')parentOpen=false;                                   // beim Zurückwechseln wieder schützen
+  if(n==='woerter'){showParent();refreshList()}kbdShow()}
 $('t-ueben').onclick=()=>tab('ueben');$('t-woerter').onclick=()=>tab('woerter');
 
 /* ---------- Updates ----------
@@ -588,7 +704,7 @@ $('t-ueben').onclick=()=>tab('ueben');$('t-woerter').onclick=()=>tab('woerter');
 const CHECK_MS=10*60*1000;
 const upd={reg:null,waiting:null,hadCtrl:!!navigator.serviceWorker?.controller,reloading:false,lastCheck:Date.now()};
 let formDirty=false;
-for(const id of['ta','restore'])$(id).addEventListener('input',()=>formDirty=true);
+for(const id of['ta','restore','pw','ps','pn','pImp'])$(id).addEventListener('input',()=>formDirty=true);
 const safeNow=()=>(!ses||ses.phase==='start')&&!formDirty;
 function onWaiting(w){upd.waiting=w;maybeApply()}
 function maybeApply(){if(!upd.waiting)return;if(safeNow())applyUpdate();else $('upd').hidden=false}
@@ -609,7 +725,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   setInterval(()=>{if(document.visibilityState==='visible')check()},CHECK_MS);
 }
 
-renderVoices();refreshList();renderPractice();
+renderVoices();refreshList();renderPractice();checkImportLink();
+addEventListener('hashchange',checkImportLink);   // Link geöffnet, während die App schon offen ist
 
 /* ---------- Offline, Updates & Speicher ---------- */
 {const m=document.querySelector('meta[name=app-version]'),v=m.content,dt=m.dataset.date;
