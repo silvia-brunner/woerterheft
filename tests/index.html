@@ -3,10 +3,12 @@
 <head><meta charset="utf-8"><title>Tests – Mein Wörterheft</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;margin:24px}li.ok{color:#18764a}li.no{color:#c22c38;font-weight:700}</style></head>
 <body>
-<h1>Tests: Fehleranalyse</h1>
+<h1>Tests: Fehleranalyse und Wiederholungsplan</h1>
 <p id="sum"></p><ul id="out"></ul>
 <script src="../analyse.js"></script>
 <script src="analyse.test.js"></script>
+<script src="../fsrs.js"></script>
+<script src="fsrs.test.js"></script>
 <script>
 const r = window.TEST_RESULTS, bad = r.filter(x => !x.ok);
 document.getElementById('sum').textContent = `${r.length - bad.length}/${r.length} Tests bestanden`;
