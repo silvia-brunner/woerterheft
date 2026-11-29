@@ -13,7 +13,7 @@ python3 tools/build_words.py --check
 
 rm -rf _site
 mkdir -p _site/words
-cp -R index.html analyse.js manifest.webmanifest sw.js icons fonts _site/
+cp -R index.html analyse.js fsrs.js manifest.webmanifest sw.js icons fonts _site/
 cp words/*.json _site/words/
 
 for f in _site/index.html _site/sw.js; do
