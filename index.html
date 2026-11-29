@@ -95,9 +95,26 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 body:has(.upd:not([hidden])) main{padding-bottom:120px}
 .upd .btn{border-color:#fff;background:#fff;color:#14203a;min-height:44px}
 .ver{margin:14px 0 0}
+/* Eigene Tastatur (keine Wortvorschläge des Handys) */
+.typed{min-height:64px;font:700 clamp(28px,7vw,40px)/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:.02em;border-bottom:3px solid var(--cover);padding:6px 4px;overflow-wrap:anywhere;cursor:text}
+.typed.empty::after{content:attr(data-ph);color:var(--rule);font-weight:400}
+.caret{display:inline-block;width:3px;height:1.05em;background:var(--ink);vertical-align:-.17em;margin:0 1px;animation:blink 1s steps(1) infinite}
+.typed.ro .caret{display:none}
+@keyframes blink{50%{opacity:0}}
+#kbd{position:fixed;left:0;right:0;bottom:0;z-index:9;background:light-dark(#d3dbea,#1c2650);padding:7px 3px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -12px rgba(10,30,80,.5);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kr{display:flex;gap:4px;max-width:640px;margin:0 auto 5px}.kr:last-child{margin-bottom:0}
+.k{flex:1 1 0;min-width:0;height:48px;padding:0;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font:500 22px/1 "Atkinson Hyperlegible",system-ui,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.k:active,.k.down{background:var(--mark);color:#1b1400}
+.k.fn{flex:1.55 1 0;background:light-dark(#b5c0d6,#34427a);font-size:20px}
+.k.fn svg{width:24px;height:24px;vertical-align:middle}
+.k[aria-pressed=true]{background:var(--cover);color:#fff}
+.k.lock{box-shadow:inset 0 -4px 0 var(--mark)}
+.k.go{flex:6 1 0;background:var(--cover);color:#fff;font:700 19px/1 "Atkinson Hyperlegible",system-ui,sans-serif}
+body.kbd-on main{padding-bottom:calc(var(--kbdh,240px) + 28px)}
+body.kbd-on .upd{bottom:calc(var(--kbdh,240px) + 10px)}
 [hidden]{display:none!important}
 @media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
-@media(prefers-reduced-motion:reduce){.big{transition:none}}
+@media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}}
 </style>
 </head>
 <body>
@@ -130,13 +147,20 @@ body:has(.upd:not([hidden])) main{padding-bottom:120px}
     <div class="row"><button class="btn pri" id="saveW">Liste speichern</button><span class="small" id="saved"></span></div>
   </div>
   <div class="page">
-    <h2>Stimme</h2>
+    <h2>Stimme &amp; Tastatur</h2>
     <label for="voice">Stimme</label>
     <select id="voice"></select>
     <p class="small" id="novoice" hidden>Keine deutsche Stimme gefunden. Auf Android: Einstellungen › Bedienungshilfen › Text-in-Sprache-Ausgabe › Sprachdaten für Deutsch installieren.</p>
     <label for="rate" style="margin-top:14px">Tempo: <span id="rateV"></span></label>
     <input type="range" id="rate" min="0.5" max="1.2" step="0.05">
     <div class="row" style="margin-top:10px"><button class="btn" id="testV">Stimme testen</button></div>
+    <label for="kbdSel" style="margin-top:18px">Tastatur beim Üben</label>
+    <select id="kbdSel">
+      <option value="auto">Automatisch: eigene Tastatur auf Handy und Tablet</option>
+      <option value="own">Immer die eigene Tastatur</option>
+      <option value="system">Immer die Tastatur des Geräts</option>
+    </select>
+    <p class="small">Die eigene Tastatur zeigt keine Wortvorschläge – die Tastatur des Handys verrät oft die richtige Schreibweise.</p>
     <details>
       <summary>Sicherung &amp; Zurücksetzen</summary>
       <p class="small">Die Wörter und der Fortschritt sind nur in diesem Browser auf diesem Gerät gespeichert. Mit einer Sicherung lassen sie sich auf ein anderes Gerät übertragen.</p>
@@ -149,6 +173,7 @@ body:has(.upd:not([hidden])) main{padding-bottom:120px}
   </div>
 </section>
 </main>
+<div id="kbd" role="group" aria-label="Tastatur" hidden></div>
 <div class="upd" id="upd" role="status" hidden><span>Neue Version bereit. Sie wird geladen, sobald du fertig bist.</span><button class="btn" id="updB">Jetzt laden</button></div>
 
 <script>
@@ -195,16 +220,66 @@ function newSession(){
   const learn=ws.filter(o=>o.w.lvl<MASTER).sort((a,b)=>a.w.lvl-b.w.lvl||a.w.last-b.w.last).slice(0,PER);
   const rev=ws.filter(o=>o.w.lvl>=MASTER).sort((a,b)=>a.w.last-b.w.last).slice(0,learn.length>=PER?2:Math.max(2,PER-learn.length));
   const q=shuffle([...learn,...rev].map(o=>o.i));
-  ses={q:q.map(i=>({i,retry:false})),pos:0,res:q.map(()=>null),first:q.length,phase:'start'};
+  ses={q:q.map(i=>({i,retry:false})),pos:0,res:q.map(()=>null),first:q.length,phase:'start',typed:''};
 }
 function cur(){return ses.q[ses.pos]}
 function speakCur(slow){const it=st.words[cur().i];say([it.w,it.s,it.s?it.w:''],slow?Math.max(0.5,st.rate-0.3):st.rate)}
+
+/* ---------- Eigene Tastatur ----------
+   Auf Handy und Tablet schlägt die Gerätetastatur oft das richtige Wort vor. Darum zeigt die App
+   beim Üben eine eigene Tastatur. Es gibt dann kein echtes Eingabefeld, das den Fokus bekommt –
+   so erscheint die Gerätetastatur gar nicht erst. Eine angeschlossene Tastatur funktioniert weiterhin. */
+const BKS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>';
+const SHF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4l8 8h-4.5v7h-7v-7H4z"/></svg>';
+const ROWS=['qwertzuiopü','asdfghjklöä','yxcvbnm'];
+const kb={shift:false,lock:false,lastShift:0};
+const kbdOn=()=>st.kbd==='own'||(st.kbd!=='system'&&matchMedia('(pointer: coarse)').matches);
+const kbdActive=()=>kbdOn()&&ses&&(ses.phase==='ask'||ses.phase==='fix')&&!$('v-ueben').hidden;
+function kbdBuild(){
+  const up=kb.shift||kb.lock;
+  const key=c=>`<button class="k" data-k="${c}" aria-label="${up?c.toUpperCase():c}">${up?c.toUpperCase():c}</button>`;
+  $('kbd').innerHTML=
+    `<div class="kr">${[...ROWS[0]].map(key).join('')}</div>`+
+    `<div class="kr">${[...ROWS[1]].map(key).join('')}</div>`+
+    `<div class="kr"><button class="k fn${kb.lock?' lock':''}" data-k="shift" aria-label="Grossbuchstabe" aria-pressed="${up}">${SHF}</button>${[...ROWS[2]].map(key).join('')}<button class="k fn" data-k="back" aria-label="Löschen">${BKS}</button></div>`+
+    `<div class="kr"><button class="k fn" data-k="-" aria-label="Bindestrich">-</button><button class="k go" data-k="enter">Prüfen</button></div>`}
+function kbdShow(){
+  const on=kbdActive();$('kbd').hidden=!on;document.body.classList.toggle('kbd-on',on);
+  if(on){kbdBuild();document.documentElement.style.setProperty('--kbdh',$('kbd').offsetHeight+'px')}}
+function typedRender(){const el=$('inp');if(!el||el.tagName==='INPUT')return;
+  el.querySelector('.tx').textContent=ses.typed;el.classList.toggle('empty',!ses.typed)}
+function kbdPress(k){
+  if(!kbdActive())return;
+  if(k==='enter'){act();return}
+  if(k==='shift'){const now=Date.now();
+    if(kb.lock){kb.lock=kb.shift=false}
+    else if(kb.shift&&now-kb.lastShift<400){kb.lock=true}      // zweimal tippen = alles gross
+    else kb.shift=!kb.shift;
+    kb.lastShift=now;kbdBuild();return}
+  if(k==='back')ses.typed=ses.typed.slice(0,-1);
+  else{ses.typed+=(kb.shift||kb.lock)?k.toUpperCase():k;if(kb.shift&&!kb.lock){kb.shift=false;kbdBuild()}}
+  typedRender();navigator.vibrate?.(8)}
+$('kbd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)kbdPress(b.dataset.k)});
+// Angeschlossene Tastatur (Computer, Tablet mit Tastatur) auch im Modus «eigene Tastatur»
+document.addEventListener('keydown',e=>{
+  if(!kbdOn()||!ses||$('v-ueben').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)&&document.activeElement.id!=='inp')return;
+  if(e.key==='Enter'&&(ses.phase==='done'||kbdActive())){e.preventDefault();act();return}
+  if(!kbdActive())return;
+  if(e.key==='Backspace'){e.preventDefault();kbdPress('back');return}
+  if(/^[a-zäöüß\- ]$/i.test(e.key)){e.preventDefault();ses.typed+=e.key;typedRender()}});
+// Bei Wechsel zwischen Hoch- und Querformat Höhe neu messen
+addEventListener('resize',()=>{if(!$('kbd').hidden)document.documentElement.style.setProperty('--kbdh',$('kbd').offsetHeight+'px')});
+function keepAboveKbd(el){if(!el||$('kbd').hidden)return;
+  const limit=innerHeight-$('kbd').offsetHeight-12,r=el.getBoundingClientRect();
+  if(r.bottom>limit||r.top<0)scrollBy({top:r.bottom-limit,behavior:'instant'})}
 
 function renderPractice(){
   const P=$('practice');
   if(!st.words.length){P.innerHTML=`<h2>Noch keine Wörter</h2><p>Tragt im Reiter «Wörter &amp; Fortschritt» die Wörter ein, die das Kind üben soll.</p><button class="btn pri" id="goW">Wörter eintragen</button>`;$('goW').onclick=()=>tab('woerter');return}
   if(!ses)newSession();
   const dots=ses.res.map((r,k)=>`<i class="${r===true?'ok':r===false?'no':''}${k===Math.min(ses.pos,ses.first-1)&&ses.phase!=='end'&&!cur()?.retry?' now':''}"></i>`).join('');
+  kbdShow();
   if(ses.phase==='start'){
     P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${ses.first} Wörter. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p>${st.sample?'<p class="small">Gerade sind Beispielwörter eingetragen.</p>':''}<button class="btn pri" id="go">Los geht’s</button>`;
     $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};maybeApply();return}
@@ -212,18 +287,28 @@ function renderPractice(){
     const ok=ses.res.filter(r=>r===true).length;
     P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p><button class="btn pri" id="again">Neue Runde</button></div>`;
     $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();ses.phase='ask';renderPractice();speakCur()};return}
-  const it=st.words[cur().i];
+  const it=st.words[cur().i],own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
+  const write=own
+    ?`<div class="write"><div id="inp" class="typed${ses.phase==='done'?' ro':''}" role="textbox" aria-readonly="true" aria-label="Hier schreiben" data-ph="${ph}"><span class="tx"></span><span class="caret"></span></div></div>`
+    :`<div class="write"><input id="inp" aria-label="Hier schreiben" placeholder="${ph}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>`;
+  const fb='<div class="fb" id="fb"></div>';
+  // Mit eigener Tastatur steht die Rückmeldung über dem Schreibfeld, damit sie beim Abschreiben sichtbar bleibt.
   P.innerHTML=`<div class="dots" aria-label="Fortschritt der Runde">${dots}</div>
   <div class="listen"><button class="big" id="play" aria-label="Wort anhören">${SPK}</button>
     <div><button class="btn" id="slow">Langsam</button><p class="hint" style="margin-top:6px">${cur().retry?'Dieses Wort kommt nochmal.':'Tippe auf den Lautsprecher, so oft du willst.'}</p></div></div>
-  <div class="write"><input id="inp" aria-label="Hier schreiben" placeholder="${ses.phase==='fix'?'Jetzt richtig abschreiben':'Hier schreiben'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
-  <div class="row"><button class="btn pri" id="act">${ses.phase==='done'?'Weiter':'Prüfen'}</button></div>
-  <div class="fb" id="fb"></div>`;
+  ${own?fb:''}${write}
+  <div class="row"${own&&ses.phase!=='done'?' hidden':''}><button class="btn pri" id="act">${ses.phase==='done'?'Weiter':'Prüfen'}</button></div>
+  ${own?'':fb}`;
   $('play').onclick=()=>speakCur();$('slow').onclick=()=>speakCur(true);
   const inp=$('inp');
   if(ses.phase==='fix'||ses.phase==='done')showFb();
-  if(ses.phase==='done'){inp.value=ses.lastTyped||'';inp.readOnly=true}
   $('act').onclick=act;
+  if(own){
+    if(ses.phase==='done')ses.typed=ses.lastTyped||'';
+    typedRender();keepAboveKbd(inp);
+    if(ses.phase==='done')$('act').focus({preventScroll:true});
+    return}
+  if(ses.phase==='done'){inp.value=ses.lastTyped||'';inp.readOnly=true}
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act()}});
   inp.focus({preventScroll:true});
 }
@@ -233,9 +318,11 @@ function showFb(){const fb=$('fb');const it=st.words[cur().i];
   else{const m=marked(ses.wrong,it.w);const caseOnly=ses.wrong.toLowerCase()===it.w.toLowerCase();
     fb.className='fb show bad';fb.innerHTML=`<b class="t">Fast!</b><div class="small">Du hast geschrieben:</div><div class="word">${m.t||'–'}</div><div class="small" style="margin-top:8px">Richtig ist:</div><div class="word">${m.c}</div><p style="margin:10px 0 0">${caseOnly?'Achte auf die Gross- und Kleinschreibung. ':'Die gelben Buchstaben sind die schwierigen Stellen. '}Schreib das Wort jetzt einmal richtig ab.</p>`}}
 function act(){
-  const it=st.words[cur().i],inp=$('inp'),v=clean(inp.value).replace(/ß/g,'ss');
+  const it=st.words[cur().i],inp=$('inp'),own=inp.tagName!=='INPUT';
+  const v=clean(own?ses.typed:inp.value).replace(/ß/g,'ss');
   if(ses.phase==='done'){next();return}
-  if(!v){inp.focus();return}
+  if(!v){if(!own)inp.focus();return}
+  ses.typed='';kb.shift=false;
   if(ses.phase==='ask'){
     const ok=v===it.w,c=cur();
     if(!c.retry){ses.res[ses.pos]=ok;it.last=Date.now();
@@ -245,10 +332,11 @@ function act(){
     else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
   }else if(ses.phase==='fix'){
     if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;if(!cur().retry)ses.q.push({i:cur().i,retry:true});renderPractice()}
+    else if(own){inp.dataset.ph='Schau genau hin und versuch es nochmal';typedRender()}
     else{inp.value='';inp.placeholder='Schau genau hin und versuch es nochmal';inp.focus()}
   }
 }
-function next(){ses.pos++;ses.fb=null;ses.wrong='';
+function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';
   if(ses.pos>=ses.q.length){ses.phase='end';renderPractice();refreshList();return}
   ses.phase='ask';renderPractice();speakCur()}
 
@@ -260,6 +348,7 @@ function refreshList(){
   $('wl').innerHTML=order.map(({w,i})=>`<li><button class="ic" data-say="${i}" aria-label="${esc(w.w)} anhören">${SPK}</button><span class="w">${esc(w.w)}<small>${w.lvl>=MASTER?'sitzt':w.ok+w.bad?`${w.ok}× richtig, ${w.bad}× falsch`:'noch nicht geübt'}</small></span><span class="pips" title="${Math.min(w.lvl,MASTER)} von ${MASTER}">${[0,1,2,3].map(k=>`<i class="${w.lvl>k?'on':''}"></i>`).join('')}</span><button class="ic" data-del="${i}" aria-label="${esc(w.w)} löschen">${DEL}</button></li>`).join('')||'<li class="small">Noch keine Wörter.</li>';
   $('ta').value=st.words.map(w=>w.s?`${w.w} | ${w.s}`:w.w).join('\n');formDirty=false;
   $('samplenote').hidden=!st.sample;
+  $('kbdSel').value=st.kbd||'auto';
   $('rate').value=st.rate;$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal';
 }
 $('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),d=e.target.closest('[data-del]');
@@ -272,6 +361,7 @@ $('saveW').onclick=()=>{
   st.words=out;st.sample=false;save();ses=null;refreshList();renderPractice();
   $('saved').textContent=`Gespeichert: ${out.length} Wörter.`;setTimeout(()=>$('saved').textContent='',3000)};
 $('voice').onchange=e=>{st.voice=e.target.value;save()};
+$('kbdSel').onchange=e=>{st.kbd=e.target.value;save();renderPractice()};
 $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal'};
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
 $('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({words:st.words}));$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=JSON.stringify({words:st.words});$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
@@ -283,7 +373,7 @@ $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich
   st.words.forEach(w=>{w.lvl=0;w.ok=0;w.bad=0;w.last=0});save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt.'};
 
 /* ---------- Reiter ---------- */
-function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}if(n==='woerter')refreshList()}
+function tab(n){for(const k of['ueben','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}if(n==='woerter')refreshList();kbdShow()}
 $('t-ueben').onclick=()=>tab('ueben');$('t-woerter').onclick=()=>tab('woerter');
 
 /* ---------- Updates ----------
