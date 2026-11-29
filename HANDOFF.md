@@ -1,0 +1,103 @@
+# Handoff: Mein Wörterheft
+
+Stand: 29.11.2026, `main` bei `5fd8a1d`, online als Version `5fd8a1d`.
+
+## Worum es geht
+
+Eine PWA zum Üben von Diktatwörtern für ein 11-jähriges Kind (5./6. Klasse, Schweiz). Die App liest ein Wort vor, das Kind schreibt es, die App vergleicht. Sie wählt die Wörter adaptiv aus und zeigt den Eltern, wo es hakt.
+
+- **Live:** https://silvia-brunner.github.io/woerterheft/
+- **Repo:** https://github.com/silvia-brunner/woerterheft (öffentlich)
+- **Lokal:** `/Users/silvia/checkouts/woerterheft`. Der Ordner hiess früher `diktator`.
+
+## Arbeitsweise mit Silvia
+
+- Sie schreibt meist **Deutsch**, Antworten auf Deutsch (Schweizer Schreibweise, **kein ß**). Issues sind auf Englisch geschrieben, PRs und Commits auf Deutsch.
+- Ablauf pro Issue: Branch → umsetzen → im Browser testen → **fragen**, dann committen und PR öffnen → auf Wunsch **Auto-fix** einschalten → nach grüner CI **auf Wunsch mergen** → Veröffentlichung prüfen (Version online, Issue geschlossen).
+- Committen, PR öffnen und mergen **nur nach ihrer Zustimmung**. Bisher hat sie jeweils «Ja, PR öffnen», «Ja, Auto-fix an» und «Ja, dann mergen» gewählt.
+- Git-Identität im Repo: `Silvia` mit ihrer Gmail-Adresse (lokal gesetzt, von ihr so gewünscht). Commits enden mit `Co-Authored-By: Claude …`, PRs mit «🤖 Generated with Claude Code».
+- `gh` ist installiert und als `silvia-brunner` angemeldet.
+
+## Aufbau
+
+Kein Build-Schritt, kein Framework. Alles statische Dateien.
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Die ganze App: HTML, CSS und das Haupt-Script in einem `{ … }`-Block (~850 Zeilen) |
+| `analyse.js` | Fehleranalyse: Muster in Wörtern erkennen (`tagWord`), Fehler Mustern zuordnen (`analyse`), Statistik (`Stats`) |
+| `fsrs.js` | Wiederholungsplan nach FSRS-4.5 (Standardparameter, Ziel 90 %, max. 90 Tage, «sitzt» ab S ≥ 21 Tage) |
+| `rewards.js` | Stempel, Abzeichen, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
+| `sw.js` | Service Worker: Seite und `*.json` zuerst aus dem Netz (4 s), sonst Cache; Rest aus dem Cache; Update wartet auf `SKIP_WAITING` |
+| `words/de-ch.txt` | **Quelle** der eingebauten Wortliste (671 Wörter): `Wort \| Stufe \| Muster \| Satz` |
+| `words/de-ch.json` | Daraus erzeugt (`python3 tools/build_words.py`), **nie von Hand bearbeiten** |
+| `tools/build_words.py` | Muster-Positionen finden, Liste prüfen, JSON schreiben; `--check` für den Build |
+| `tools/build.sh` | Baut `_site/` und setzt die Version (Commit-Hash) in `index.html` und `sw.js` ein |
+| `tools/make_icons.py` | Erzeugt die PNG-Icons ohne Zusatzbibliotheken |
+| `tests/*.test.js` | Tests (Node und Browser), `tests/index.html` führt alle im Browser aus |
+| `.github/workflows/tests.yml` | Bei jedem PR: Tests und Build |
+| `.github/workflows/pages.yml` | Bei Push auf `main`: Tests → Build → GitHub Pages (Pages ist auf «GitHub Actions» umgestellt) |
+| `woerterheft.html` | Die ursprüngliche Einzeldatei vor der PWA. Wird nicht veröffentlicht. Kann wohl weg, Silvia fragen. |
+
+**Neue Dateien**, die die App braucht, müssen an drei Stellen eingetragen werden: `tools/build.sh` (`cp`), `sw.js` (`FILES`) und, falls Tests, beide Workflows plus `tests/index.html`.
+
+## Datenmodell (localStorage `woerterheft-v2`)
+
+```
+{ v:2, own:[{w,s}], prio:[{w,s,note,added,streak,okDay,done}],
+  prog:{ Wort:{ok,bad,last,wrongs?,s,d,due} },     // s/d/due = FSRS
+  stats:{ muster:{a,b,n,err,ex} },                  // analyse.js
+  rw:{stamps,coll,badges,better,worst,weeks,days,goal,seenParent,reward},
+  level:1|2|3|null, mode:'mix'|'own', offTags, offWords, per, ema,
+  rate, voice, kbd, guard }                         // die letzten vier: pro Gerät, nicht in der Sicherung
+```
+
+- `woerterheft-v1` (altes Format) wird beim Laden übernommen (`fromV1`) und bleibt als Rückfall liegen.
+- Alter Zähler `lvl` → FSRS über `F.fromLevel` (in `cleanProg`).
+- Die Sicherung (Elternbereich → Einstellungen) enthält alles ausser den gerätebezogenen Werten und liest auch v1.
+- **Nichts Verdientes wegnehmen:** «Fortschritt zurücksetzen» löscht `prog`, `stats` und die Prio-Zähler, behält aber `own`, `prio` und `rw`.
+
+## Ablauf einer Runde (`newSession`)
+
+1. Offene Prioritätswörter zuerst, höchstens die halbe Runde
+2. Fällige Wiederholungen (tiefste Abrufwahrscheinlichkeit zuerst), mit Platz für 2–4 neue
+3. Neue Wörter, gewichtet: eigene ×4, schwache Muster bis ×4, Stufe je nach Trefferquote `ema`
+4. Auffüllen mit den unsichersten Wörtern, dann `interleave` (nicht zweimal dasselbe Hauptmuster)
+
+Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder ≥ 2× nochmals angehört → Hard, sonst Good.
+
+## Testen
+
+- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 82/82 grün (34 Analyse, 22 FSRS, 26 Belohnungen).
+- **Lokaler Server:** Das Vorschau-Werkzeug (`preview_start` mit `.claude/launch.json`) sucht seit der Umbenennung noch im alten Ordner `diktator`. Darum diesen Server starten:
+  ```bash
+  cd /Users/silvia/checkouts/woerterheft && python3 -m http.server 8002
+  ```
+  Dann `http://localhost:8002/` per URL im Browser-Pane öffnen. In so geöffneten Tabs liess sich **kein Service Worker registrieren**, Offline und Updates daher nur über GitHub Pages oder ein frisches `preview_start` testen.
+- Bewährte Testtricks im Browser:
+  - `speechSynthesis.speak` überschreiben, um das diktierte Wort mitzulesen
+  - Tippen über `keydown`-Events (funktioniert auch mit der eigenen Tastatur)
+  - Tage simulieren durch Verschieben von `last`/`due`/`okDay` in localStorage
+  - Testdaten danach mit `localStorage.clear()` entfernen
+- Handygrösse: `resize_window` mit `mobile` (aktiviert `pointer: coarse` und damit die eigene Tastatur).
+
+## Stand der Issues
+
+- Erledigt: #2 Fehleranalyse, #3 FSRS, #4 Liste in der Übung, #5 Prioritätswörter und Elternbereich, #6 Updates, #7 Belohnungen, #9 eigene Tastatur.
+- **Offen: #1.** Die Liste ist fertig und online. Es fehlt nur Silvias inhaltliche Durchsicht von `words/de-ch.txt` (vor allem der Stufen). Danach schliesst sie das Issue.
+
+## Noch nicht geprüft / bekannte Grenzen
+
+- **Auf echten Geräten kaum getestet:** eigene Tastatur, Updates auf iOS-Home-Bildschirm, Offline, Teilen-Menü, Übernahme der Daten v1 → v2 auf ihrem Gerät. Das ist der wichtigste offene Punkt.
+- iOS-Home-Bildschirm-Apps haben einen eigenen Speicher, und Links öffnen in Safari. Der Prioritäts-Link muss dort im Elternbereich eingefügt werden (ist so gebaut und erklärt).
+- Fehleranalyse: Ein zusätzlicher Buchstabe zählt zum benachbarten Muster (z. B. «nähmlich» → ä/e statt «zu viel h»).
+- Die Muster-Regeln stehen doppelt: in `tools/build_words.py` (Python) und `analyse.js` (`AUTO`, JS). Änderungen an beiden Stellen nachziehen.
+- Nicht umgesetzt: QR-Code für die Übertragung (in #5 optional), Ton bei Belohnungen (in #7 optional).
+- Keine Synchronisierung zwischen Geräten (bräuchte einen Server), nur Sicherung, Link und Code.
+
+## Mögliche nächste Schritte
+
+1. Silvia beim Test auf dem Handy der Tochter unterstützen und Rückmeldungen als Issues erfassen.
+2. Wortliste nach Silvias Durchsicht anpassen und #1 schliessen.
+3. `woerterheft.html` entfernen, falls nicht mehr gebraucht (fragen).
+4. Ein `CLAUDE.md` mit den Konventionen von oben anlegen, falls gewünscht.
