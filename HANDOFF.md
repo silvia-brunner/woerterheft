@@ -30,7 +30,8 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 | `fsrs.js` | Wiederholungsplan nach FSRS-4.5 (Standardparameter, Ziel 90 %, max. 90 Tage, «sitzt» ab S ≥ 21 Tage **und** an 3 verschiedenen Tagen in Folge auf Anhieb richtig) |
 | `rewards.js` | Stempel, Sterne und Kronen pro Muster, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
 | `stamps.js` | Zeichnet die Stempel (SVG): Buchstaben, Rand und Farbe pro Muster. Ein neues Muster braucht hier einen Eintrag in `GLYPH` |
-| `speech.js` | Sprachausgabe: erkennt verschluckte Ansagen, versucht es neu und meldet, wenn es stumm bleibt |
+| `doodle.js` | Kritzeleien (Musterecke, Ranke) auf der Startseite und am Ende der Runde, jeden Tag anders, nie beim Schreiben |
+| `speech.js` | Sprachausgabe: erkennt verschluckte Ansagen, versucht es neu und meldet, wenn es stumm bleibt. Falsch betonte Wörter: `SAY_AS` in `index.html` |
 | `backup.js` | Sicherung als Datei: Inhalt prüfen, nach jeder Runde in einen gewählten Ordner schreiben, alte Dateien löschen |
 | `sw.js` | Service Worker: Seite und `*.json` zuerst aus dem Netz (4 s), sonst Cache; Rest aus dem Cache; Update wartet auf `SKIP_WAITING` |
 | `words/de-ch.txt` | **Quelle** der eingebauten Wortliste (672 Wörter): `Wort \| Stufe \| Muster \| Satz`, jedes Wort braucht einen Satz |

@@ -81,6 +81,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .rule p{margin:0}.rule p+p{margin-top:8px}
 .small{font-size:15px;color:var(--muted)}
 .end{text-align:center;padding:12px 0}
+/* Kritzeleien (doodle.js): reichen bis an den Rand der Seite */
+.doodle{position:relative;height:270px;margin:14px -22px -26px 0;color:light-dark(#2b4a9b,#93aef0);pointer-events:none}
+.doodle.ink1{color:light-dark(#5b3f9e,#b9a3f0)}.doodle.ink2{color:light-dark(#1f6b55,#83cfb4)}.doodle.ink3{color:light-dark(#9c3a5f,#f0a3bf)}
+.doodle svg{position:absolute;bottom:0;fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.doodle .f{fill:currentColor;stroke-width:.6}.doodle .p{fill:var(--paper)}
+.doodle .dc{right:0;width:210px;height:210px}.doodle .dv{left:0;width:98px;height:262px}
+.doodle.small{height:150px}.doodle.small .dc{width:150px;height:150px}
 .end .score{font:600 clamp(40px,10vw,64px)/1 Fredoka,system-ui,sans-serif;color:var(--cover);margin:10px 0}
 :root:not([data-theme=light]) .end .score{color:light-dark(var(--cover),#8fb0ff)}
 label{font-weight:700;display:block;margin-bottom:6px}
@@ -192,7 +198,7 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 .endweek{max-width:420px;margin:14px auto 12px;text-align:left}
 .bar.rb{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar.rb i{display:block;height:100%;background:var(--good)}
 [hidden]{display:none!important}
-@media(max-width:600px){.page{padding:18px 14px 22px 40px}.sec{padding-top:0;padding-bottom:0}.big{width:84px;height:84px}.stats b{font-size:24px}}
+@media(max-width:600px){.page{padding:18px 14px 22px 40px}.doodle{margin:14px -14px -22px 0}.sec{padding-top:0;padding-bottom:0}.big{width:84px;height:84px}.stats b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}.stamp.fresh,.st.fresh svg{animation:none}}
 </style>
 </head>
@@ -346,6 +352,7 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 <script src="fsrs.js"></script>
 <script src="rewards.js"></script>
 <script src="stamps.js"></script>
+<script src="doodle.js"></script>
 <script src="speech.js"></script>
 <script src="backup.js"></script>
 <script>
@@ -456,7 +463,11 @@ const speech=synth&&window.Speech?window.Speech.create({synth,isHidden:()=>docum
   make:t=>{const v=pickVoice(),u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'de-DE';if(v)u.voice=v;u.rate=sayRate||st.rate;return u},
   onStart:()=>{$('muteBox').hidden=true},
   onSilent:()=>{if(!inRound())return;$('muteBox').hidden=false;$('muteBox').scrollIntoView({block:'nearest'})}}):null;
-function say(parts,rate){sayRate=rate||null;speech?.say(parts)}
+/* Wörter, welche die Gerätestimme falsch betont: So werden sie vorgelesen. Geschrieben und geprüft wird das richtige Wort.
+   Akzente (Lávabo) helfen nicht. Ein Doppelkonsonant macht den Vokal davor kurz und betont. */
+const SAY_AS={Lavabo:'Lawwabo'};
+const sayAs=t=>String(t||'').replace(/\p{L}+/gu,w=>Object.hasOwn(SAY_AS,w)?SAY_AS[w]:w);
+function say(parts,rate){sayRate=rate||null;speech?.say(parts.map(sayAs))}
 $('muteB').onclick=()=>{saveRound();location.reload()};
 $('muteAgain').onclick=()=>{if(inRound())speakCur()};
 function renderVoices(){const sel=$('voice');const cur=pickVoice();
@@ -664,6 +675,8 @@ function planText(){const n=ses.first,p=ses.plan||{},words=n===1?'1 Wort':`${n} 
   if(p.prio===n)return n===1?'1 Wort, das gerade besonders wichtig ist':`${words}, die gerade besonders wichtig sind`;
   const parts=[p.prio?`${p.prio} besonders ${p.prio===1?'wichtiges':'wichtige'} zuerst`:'',p.due?`${p.due} zum Wiederholen`:''].filter(Boolean);
   return words+(parts.length?` – ${parts.join(' und ')}`:'')}
+/* Jeden Tag eine andere Kritzelei, nur auf ruhigen Seiten */
+const doodle=small=>window.Doodle?Doodle.block(dayOf(Date.now()),small):'';
 function renderPractice(){
   const P=$('practice');
   const idle=!ses||ses.phase==='start';
@@ -671,13 +684,13 @@ function renderPractice(){
   if(idle&&!st.level){kbdShow();
     P.innerHTML=`<h2>Willkommen!</h2><p>In welche Klasse gehst du? Danach geht es gleich los.</p>
       <div class="lvls">${[1,2,3].map(l=>`<button class="btn" data-lvl="${l}">${esc(LEVELS[l]||['','3./4. Klasse','5./6. Klasse','ab 7. Klasse'][l])}</button>`).join('')}</div>
-      <p class="small">Das lässt sich später unter «Für Eltern» › «Eingebaute Wörter» ändern.</p>`;
+      <p class="small">Das lässt sich später unter «Für Eltern» › «Eingebaute Wörter» ändern.</p>${doodle()}`;
     P.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{st.level=+b.dataset.lvl;save();ses=null;renderPractice()});
     maybeApply();return}
   if(idle&&builtinState==='loading'){kbdShow();P.innerHTML='<h2>Einen Moment …</h2><p>Die Wörter werden geladen.</p>';return}
   if(idle&&held&&!fromNew){kbdShow();
     P.innerHTML=`<h2>Schön, bist du wieder da!</h2><p>Deine letzte Runde ist noch nicht fertig. Alles, was du geschrieben hast, ist gespeichert.</p>
-      <div class="row"><button class="btn pri" id="resume">${heldText()}</button><button class="btn" id="fresh">Neue Runde</button></div>`;
+      <div class="row"><button class="btn pri" id="resume">${heldText()}</button><button class="btn" id="fresh">Neue Runde</button></div>${doodle()}`;
     $('resume').onclick=()=>withFolder(resumeRound);$('fresh').onclick=()=>{fromNew=true;ses=null;renderPractice()};
     maybeApply();return}
   if(!ses)newSession();
@@ -688,11 +701,11 @@ function renderPractice(){
     maybeApply();return}
   kbdShow();
   if(ses.phase==='start'){
-    P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${planText()}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
+    P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${planText()}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>${doodle()}`;
     $('go').onclick=()=>withFolder(startRound);maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
-    P.innerHTML=`${dotsHtml()}<div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p>${endExtras()}<button class="btn pri" id="again">Neue Runde</button></div>`;
+    P.innerHTML=`${dotsHtml()}<div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p>${endExtras()}<button class="btn pri" id="again">Neue Runde</button></div>${doodle(true)}`;
     $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}withFolder(()=>{newSession();startRound()})};return}
   const it=info(cur().w),own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
   const write=own
