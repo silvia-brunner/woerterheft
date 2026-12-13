@@ -43,6 +43,11 @@
   eq('Fahrrat: t am Ende', run('Fahrrat', 'Fahrrad', fahrrad), { errors: ['auslaut'], ok: ['dehnungs-h', 'doppelkonsonant'] });
   eq('Fahrradd: zusätzliches d am Ende', run('Fahrradd', 'Fahrrad', fahrrad), { errors: ['auslaut'], ok: ['dehnungs-h', 'doppelkonsonant'] });
 
+  const naemlich = [{ t: 'ae-e', at: [[1, 2]] }, { t: 'ig-lich', at: [[4, 8]] }];
+  eq('nähmlich: h zu viel, ä ist richtig', run('nähmlich', 'nämlich', naemlich), { errors: ['other'], ok: ['ae-e', 'ig-lich'] });
+  eq('Hemmd: m zu viel, d ist richtig', run('Hemmd', 'Hemd', [{ t: 'auslaut', at: [[3, 4]] }]), { errors: ['other'], ok: ['auslaut'] });
+  eq('Glass: ss statt s', run('Glass', 'Glas', [{ t: 's-ss', at: [[3, 4]] }]), { errors: ['s-ss'], ok: [] });
+
   // --- Fehler ohne Muster ---
   eq('Fehler ausserhalb der Muster = other', run('Hamd', 'Hund', hund), { errors: ['other'], ok: ['auslaut'] });
   eq('Grossbuchstabe mitten im Wort = other', run('fAhren', 'fahren', fahren), { errors: ['other'], ok: ['dehnungs-h'] });

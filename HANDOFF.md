@@ -26,6 +26,7 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 |---|---|
 | `index.html` | Die ganze App: HTML, CSS und das Haupt-Script in einem `{ … }`-Block (~850 Zeilen) |
 | `analyse.js` | Fehleranalyse: Muster in Wörtern erkennen (`tagWord`), Fehler Mustern zuordnen (`analyse`), Statistik (`Stats`) |
+| `rules.js` | Regeln nach einem Fehler: `explain(geschrieben, richtig, muster)` gibt 0–2 kurze Erklärungen zum tatsächlichen Fehler |
 | `fsrs.js` | Wiederholungsplan nach FSRS-4.5 (Standardparameter, Ziel 90 %, max. 90 Tage, «sitzt» ab S ≥ 21 Tage **und** an 3 verschiedenen Tagen in Folge auf Anhieb richtig) |
 | `rewards.js` | Stempel, Abzeichen, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
 | `speech.js` | Sprachausgabe: erkennt verschluckte Ansagen, versucht es neu und meldet, wenn es stumm bleibt |
@@ -72,7 +73,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 
 ## Testen
 
-- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 104/104 grün (34 Analyse, 31 FSRS, 26 Belohnungen, 13 Sprachausgabe).
+- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 160/160 grün (37 Analyse, 53 Regeln, 31 FSRS, 26 Belohnungen, 13 Sprachausgabe).
 - **Lokaler Server:** Das Vorschau-Werkzeug (`preview_start` mit `.claude/launch.json`) sucht seit der Umbenennung noch im alten Ordner `diktator`. Darum diesen Server starten:
   ```bash
   cd /Users/silvia/checkouts/woerterheft && python3 -m http.server 8002
@@ -94,7 +95,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 
 - **Auf echten Geräten kaum getestet:** eigene Tastatur, Updates auf iOS-Home-Bildschirm, Offline, Teilen-Menü, Übernahme der Daten v1 → v2 auf ihrem Gerät. Das ist der wichtigste offene Punkt.
 - iOS-Home-Bildschirm-Apps haben einen eigenen Speicher, und Links öffnen in Safari. Der Prioritäts-Link muss dort im Elternbereich eingefügt werden (ist so gebaut und erklärt).
-- Fehleranalyse: Ein zusätzlicher Buchstabe zählt zum benachbarten Muster (z. B. «nähmlich» → ä/e statt «zu viel h»).
+- Regeln nach einem Fehler (`rules.js`): höchstens zwei, Merkhilfen und verwandte Wörter sind von Hand eingetragen. Neue Wörter in der Liste mit ä, äu, h am Silbenende oder b/d/g am Ende brauchen dort einen Eintrag, sonst schlägt `tests/rules.test.js` fehl.
 - Die Muster-Regeln stehen doppelt: in `tools/build_words.py` (Python) und `analyse.js` (`AUTO`, JS). Änderungen an beiden Stellen nachziehen.
 - Nicht umgesetzt: QR-Code für die Übertragung (in #5 optional), Ton bei Belohnungen (in #7 optional).
 - Keine Synchronisierung zwischen Geräten (bräuchte einen Server), nur Sicherung, Link und Code.
