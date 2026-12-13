@@ -82,6 +82,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 - Bewährte Testtricks im Browser:
   - `speechSynthesis.speak` überschreiben, um das diktierte Wort mitzulesen
   - Tippen über `keydown`-Events (funktioniert auch mit der eigenen Tastatur)
+  - Die eigene Tastatur reagiert auf `pointerdown` (nur «Prüfen» auf `pointerup`). Schnelles Tippen lässt sich mit `PointerEvent` und mehreren `pointerId` nachstellen.
   - Tage simulieren durch Verschieben von `last`/`due`/`okDay` in localStorage
   - Testdaten danach mit `localStorage.clear()` entfernen
 - Handygrösse: `resize_window` mit `mobile` (aktiviert `pointer: coarse` und damit die eigene Tastatur).
