@@ -6,6 +6,8 @@
    Strategien:
    - Seite (index.html) und Daten (*.json, z. B. Wortlisten): zuerst Netz, mit Zeitlimit;
      offline oder bei schlechtem Netz aus dem Cache.
+   - Die Scripts stecken in der veröffentlichten index.html (tools/build.sh), damit Seite und Scripts
+     nach einem Update immer zusammenpassen.
    - Schriften und Icons: aus dem Cache. Sie werden bei jeder neuen Version neu geladen.
    - Eine neue Version wartet, bis die App sie übernimmt (nie mitten in einem Wort). */
 const VERSION = '__VERSION__';
@@ -14,10 +16,6 @@ const NET_TIMEOUT = 4000;
 const FILES = [
   './',
   './manifest.webmanifest',
-  './analyse.js',
-  './fsrs.js',
-  './rewards.js',
-  './speech.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

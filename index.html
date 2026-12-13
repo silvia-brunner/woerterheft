@@ -247,7 +247,7 @@ ul.way{margin:0;padding-left:20px}
     <div class="stats" id="stats"></div>
     <p class="small" id="poolInfo"></p>
     <details class="how"><summary>So wählt die App die Wörter aus</summary>
-      <p class="small">Für jedes Wort schätzt die App, wie lange es sich deine Tochter merkt (nach dem Verfahren FSRS, das auch Lernkarten-Apps wie Anki verwenden). Ein Wort kommt wieder dran, kurz bevor es vermutlich vergessen ist: nach einem Fehler schon am nächsten Tag, nach richtigen Antworten in immer grösseren Abständen – bis höchstens drei Monate. «Sitzt» bedeutet: Das Wort hält voraussichtlich drei Wochen oder länger.</p>
+      <p class="small">Für jedes Wort schätzt die App, wie lange es sich deine Tochter merkt (nach dem Verfahren FSRS, das auch Lernkarten-Apps wie Anki verwenden). Ein Wort kommt wieder dran, kurz bevor es vermutlich vergessen ist: nach einem Fehler schon am nächsten Tag, nach richtigen Antworten in immer grösseren Abständen – bis höchstens drei Monate. «Sitzt» bedeutet: Das Wort war an drei verschiedenen Tagen in Folge auf Anhieb richtig und hält voraussichtlich drei Wochen oder länger.</p>
       <p class="small">Jede Runde beginnt mit den fälligen Wörtern. Dazu kommen ein paar neue – eigene Wörter und Wörter mit Mustern, die gerade Mühe machen, eher als andere. Läuft es sehr gut, werden die neuen Wörter schwieriger, sonst leichter. Wer ein Wort richtig schreibt, es aber langsam oder mehrmals anhören musste, bekommt es etwas früher wieder.</p>
     </details>
     <ul class="wl" id="wl"></ul>
@@ -333,6 +333,7 @@ function cleanProg(p){const o={ok:num(p.ok),bad:num(p.bad),last:num(p.last)};
   if(Array.isArray(p.wrongs)&&p.wrongs.length)o.wrongs=p.wrongs.map(String).slice(0,3);
   const card=num(p.s)>0?{s:num(p.s),d:num(p.d)||5,due:num(p.due)}:F?.fromLevel({...o,lvl:num(p.lvl)});  // alter Zähler (lvl) → Wiederholungsplan
   if(card){o.s=card.s;o.d=card.d;o.due=card.due}
+  if(p.run!=null){o.run=num(p.run);o.day=String(p.day||'')}             // richtige Tage in Folge (fehlt bei Daten von früher)
   return o}
 function fromV1(d){  // Version 1: {words:[{w,s,lvl,ok,bad,last,wrongs}], sample, stats, rate, voice, kbd}
   const s=fresh();
@@ -356,9 +357,9 @@ function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY_V1));if(d&&Array.isArray(d.words))return fromV1(d)}catch(e){}
   return fresh()}
 let st=load();
-/* Belohnungen (rewards.js): Wörter, die schon vorher sassen, kommen ohne Stempel in die Sammlung */
+/* Belohnungen (rewards.js). Verdientes bleibt: Was schon in der Sammlung ist, sitzt auch nach der Drei-Tage-Regel (fsrs.js) */
 function initRewards(){if(!RW)return;st.rw=RW.init(st.rw);
-  for(const[w,p]of Object.entries(st.prog))if(F&&F.isMature(p)&&!st.rw.coll[w])st.rw.coll[w]=p.last||Date.now()}
+  for(const[w,p]of Object.entries(st.prog))if(F)F.initRun(p,!!st.rw.coll[w])}
 initRewards();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 save();
@@ -604,7 +605,7 @@ function renderPractice(){
 function showFb(){const fb=$('fb');const it=info(cur().w);
   if(ses.fb==='good'){const e=ses.newEarn||[];
     fb.className='fb show good';fb.innerHTML=`<b class="t">Richtig!</b><div class="word">${esc(it.w)}</div>${
-      e.some(s=>s.k==='prio')?'<p class="small earn">Geschafft – dieses wichtige Wort sitzt jetzt. Neuer Stempel!</p>':
+      e.some(s=>s.k==='prio')?'<p class="small earn">Geschafft – dieses wichtige Wort war an drei Tagen richtig. Neuer Stempel!</p>':
       e.some(s=>s.k==='word')?'<p class="small earn">Das Wort sitzt jetzt – neu in deiner Sammlung!</p>':''}`}
   else if(ses.fb==='fixed'){fb.className='fb show good';fb.innerHTML=`<b class="t">Gut abgeschrieben.</b><p class="small" style="margin:0">Das Wort kommt später nochmal.</p>`}
   else{const m=marked(ses.wrong,it.w);const caseOnly=ses.wrong.toLowerCase()===it.w.toLowerCase();
@@ -620,7 +621,7 @@ function act(){
     if(!c.retry){ses.res[ses.pos]=ok;const p=prog(it.w),now=Date.now();
       if(ok)p.ok++;else{p.bad++;p.wrongs=[v,...(p.wrongs||[]).filter(x=>x!==v)].slice(0,3)}
       // Bewertung für den Wiederholungsplan: falsch / richtig mit Mühe (langsam oder oft angehört) / richtig
-      if(F){const g=!ok?F.AGAIN:(ses.slow||ses.listens>=2)?F.HARD:F.GOOD;Object.assign(p,F.review(p.s?p:null,g,now))}
+      if(F){const g=!ok?F.AGAIN:(ses.slow||ses.listens>=2)?F.HARD:F.GOOD;Object.assign(p,F.review(p.s?p:null,g,now));F.countDay(p,ok,dayOf(now))}
       p.last=now;st.ema=0.9*(st.ema??0.8)+0.1*(ok?1:0);
       if(A)A.Stats.record(st.stats,A.analyse(v,it.w,tagsFor(it.w)),v,it.w);
       const prioDone=prioResult(it.w,ok,now);
@@ -634,9 +635,10 @@ function act(){
     else{inp.value='';inp.placeholder='Schau genau hin und versuch es nochmal';inp.focus()}
   }
 }
+const dayOf=ts=>new Date(ts).toLocaleDateString('sv');                // JJJJ-MM-TT, lokale Zeit
 /* Prioritätswort: auf Anhieb richtig an PRIO_DAYS verschiedenen Tagen in Folge → erledigt */
 function prioResult(w,ok,now){const x=prioOf(w);if(!x||x.done)return;
-  const day=new Date(now).toLocaleDateString('sv');                 // JJJJ-MM-TT, lokale Zeit
+  const day=dayOf(now);
   if(!ok){x.streak=0;x.okDay='';return}
   if(x.okDay!==day){x.streak++;x.okDay=day}
   if(x.streak>=PRIO_DAYS){x.done=now;return true}}
@@ -742,7 +744,7 @@ const fmtDay=ts=>new Date(ts).toLocaleDateString('de-CH',{day:'numeric',month:'n
 function renderPrio(){
   const list=[...st.prio].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.added-b.added);
   $('pl').innerHTML=list.map(x=>{const p=st.prio.indexOf(x);
-    const status=x.done?`<b class="okc">sitzt</b> seit ${fmtDay(x.done)}`:`${x.streak} von ${PRIO_DAYS} Tagen richtig`;
+    const status=x.done?`<b class="okc">geschafft</b> am ${fmtDay(x.done)}`:`${x.streak} von ${PRIO_DAYS} Tagen richtig`;
     return`<li><button class="ic" data-psay="${p}" aria-label="${esc(x.w)} anhören">${SPK}</button><span class="w">${esc(x.w)}<small>${status} · seit ${fmtDay(x.added)}${x.note?` · ${esc(x.note)}`:''}</small></span><button class="ic" data-pdel="${p}" aria-label="${esc(x.w)} aus den Prioritätswörtern löschen">${DEL}</button></li>`}).join('')
     ||'<li class="small">Noch keine Prioritätswörter.</li>'}
 function addPrio(items){let n=0;
@@ -823,7 +825,7 @@ function renderHeft(){if(!RW)return;
       :'<p class="small" style="margin-top:0">Ein Abzeichen gibt es, wenn ein Rechtschreibmuster richtig gut sitzt – nicht nach einer guten Runde, sondern wenn es über längere Zeit klappt.</p>')+
     (way.length?`<p class="small" style="margin:12px 0 4px">Auf dem Weg zu:</p><ul class="way">${way.map(([t,s])=>`<li>${esc(tagLabel(t))} <span class="small">${s.n<RW.BADGE_N?`noch ${RW.BADGE_N-s.n} Versuche`:'weiter üben, bald geschafft'}</span></li>`).join('')}</ul>`:'');
   const coll=Object.entries(st.rw.coll).sort((a,b)=>b[1]-a[1]);
-  $('collInfo').innerHTML=coll.length?`<b>${coll.length}</b> ${coll.length===1?'Wort sitzt':'Wörter sitzen'} – so viele hast du schon richtig gut im Kopf.`:'Hier sammeln sich die Wörter, die richtig gut sitzen.';
+  $('collInfo').innerHTML=coll.length?`<b>${coll.length}</b> ${coll.length===1?'Wort sitzt':'Wörter sitzen'} – so viele hast du schon richtig gut im Kopf.`:'Hier sammeln sich die Wörter, die richtig gut sitzen. Dafür musst du ein Wort an mindestens drei verschiedenen Tagen auf Anhieb richtig schreiben.';
   $('collChips').innerHTML=coll.map(([w])=>`<span class="chip">${esc(w)}</span>`).join('')}
 
 /* Elternbereich: neue Erfolge seit dem letzten Besuch, Belohnung festlegen */

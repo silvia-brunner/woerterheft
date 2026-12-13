@@ -15,7 +15,8 @@
   const DAY = 86400000;
   const RETENTION = 0.9;                     // Ziel: 90 % der fälligen Wörter sitzen noch
   const MAX_DAYS = 90;                      // auch sichere Wörter kommen spätestens nach 3 Monaten wieder
-  const MATURE = 21;                         // ab 21 Tagen Stabilität gilt ein Wort als «sitzt»
+  const MATURE = 21;                         // «sitzt» ab 21 Tagen Stabilität …
+  const RUN_DAYS = 3;                        // … und an 3 verschiedenen Tagen in Folge auf Anhieb richtig (#20)
   const AGAIN = 1, HARD = 2, GOOD = 3;
 
   const clampD = d => Math.min(10, Math.max(1, d));
@@ -66,9 +67,24 @@
     return retrievability(Math.max(0, (now - card.last) / DAY), card.s);
   }
   const isDue = (card, now) => !!card && !!card.s && card.due <= now;
-  const isMature = card => !!card && card.s >= MATURE;
-  /* 0–4 Punkte für die Anzeige (1, 4, 10, 21 Tage Stabilität) */
-  const pips = card => !card || !card.s ? 0 : [1, 4, 10, MATURE].filter(x => card.s >= x).length;
+  const isStable = card => !!card && card.s >= MATURE;
+  /* «Sitzt»: Die Stabilität allein genügt nicht, sonst reichen zwei richtige Antworten mit einer Woche Abstand. */
+  const isMature = card => isStable(card) && (card.run || 0) >= RUN_DAYS;
+
+  /* Zählt in card.run, an wie vielen verschiedenen Übungstagen in Folge das Wort auf Anhieb richtig war.
+     day = Datum (JJJJ-MM-TT), card.day = letzter gezählter Tag. Ein Fehler beginnt von vorne. */
+  function countDay(card, ok, day) {
+    if (!ok) { card.run = 0; card.day = ''; }
+    else if (card.day !== day) { card.run = (card.run || 0) + 1; card.day = day; }
+    return card;
+  }
+  /* Daten von früher ohne Zähler: Was schon in der Sammlung ist, sitzt weiterhin. Alles andere beginnt bei 0. */
+  function initRun(card, collected) {
+    if (card.run == null) card.run = collected && isStable(card) ? RUN_DAYS : 0;
+    return card;
+  }
+  /* 0–4 Punkte für die Anzeige (1, 4, 10 Tage Stabilität; der vierte, wenn das Wort sitzt) */
+  const pips = card => !card || !card.s ? 0 : [1, 4, 10].filter(x => card.s >= x).length + (isMature(card) ? 1 : 0);
 
   /* Übernahme aus dem alten Zähler (lvl 0–4 = richtig in Folge) */
   function fromLevel(p) {
@@ -79,7 +95,7 @@
     return { s, d, last, due: last + interval(s) * DAY };
   }
 
-  const api = { review, recall, isDue, isMature, pips, interval, MAX_DAYS, retrievability, fromLevel, AGAIN, HARD, GOOD, DAY, MATURE, RETENTION };
+  const api = { review, recall, isDue, isStable, isMature, countDay, initRun, RUN_DAYS, pips, interval, MAX_DAYS, retrievability, fromLevel, AGAIN, HARD, GOOD, DAY, MATURE, RETENTION };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FSRS = api;
 })(this);
