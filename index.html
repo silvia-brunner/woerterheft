@@ -99,7 +99,15 @@ ul.wl .w small{display:block;font-weight:400;color:var(--muted);font-size:14px}
 .ic{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .ic svg{width:22px;height:22px}
 .warn{background:color-mix(in srgb,var(--mark) 30%,transparent);border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 14px}
-details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+/* Abschnitte im Elternbereich: der ganze Titel ist antippbar */
+.sec{margin-top:0;padding-top:0;padding-bottom:0}.sec+.sec{margin-top:12px}
+.sec>summary{min-height:68px;padding:10px 0;justify-content:space-between}
+.sec>summary h2{margin:0}.sec>summary small{display:block;margin-top:3px;font-weight:400;font-size:15px;color:var(--muted)}
+.sec[open]{padding-bottom:24px}.sec[open]>summary{margin-bottom:4px}
 .upd{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--cover);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);z-index:10}
 .upd span{flex:1}
 body:has(.upd:not([hidden])) main{padding-bottom:120px}
@@ -183,7 +191,7 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 ul.way{margin:0;padding-left:20px}
 .bar.rb{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar.rb i{display:block;height:100%;background:var(--good)}
 [hidden]{display:none!important}
-@media(max-width:600px){.page{padding:18px 14px 22px 40px}.big{width:84px;height:84px}.stats b{font-size:24px}}
+@media(max-width:600px){.page{padding:18px 14px 22px 40px}.sec{padding-top:0;padding-bottom:0}.big{width:84px;height:84px}.stats b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}.stamp.fresh{animation:none}}
 </style>
 </head>
@@ -225,8 +233,7 @@ ul.way{margin:0;padding-left:20px}
     <button class="btn pri hold" id="holdB"><span>Zum Öffnen 2 Sekunden gedrückt halten</span><i></i></button>
   </div>
   <div id="parent">
-  <div class="page">
-    <h2>Meine Wörter</h2>
+  <details class="page sec" id="s-words"><summary><span><h2>Meine Wörter</h2><small id="n-words"></small></span></summary>
     <p class="small" style="margin-top:0">Wörter, die euch wichtig sind – zum Beispiel aus einem Diktat oder den Hausaufgaben. Was unter <b>«Jetzt üben»</b> steht, kommt in jeder Runde dran, auch wenn es mehr als zehn Wörter sind. War ein Wort an drei verschiedenen Tagen auf Anhieb richtig, wechselt es in den <b>Vorrat</b>. Dort bleibt es gespeichert und kommt ab und zu dran, wie andere Wörter auch. Mit dem Stern wechselst du selbst.</p>
     <div class="pform">
       <label for="pw">Wort</label><input id="pw" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -255,18 +262,16 @@ ul.way{margin:0;padding-left:20px}
       <textarea id="pImp" style="min-height:70px" spellcheck="false"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="pImpB">Übernehmen</button><span class="small" id="pImpMsg"></span></div>
     </details>
-  </div>
-  <div class="page">
-    <h2>Erfolge</h2>
+  </details>
+  <details class="page sec" id="s-ach"><summary><span><h2>Erfolge</h2><small id="n-ach"></small></span></summary>
     <div id="newAch"></div>
     <h3 class="h3">Belohnung (freiwillig)</h3>
     <p class="small" style="margin-top:0">Die App zeigt nur an, wie viele Stempel noch fehlen – die Belohnung selbst kommt von euch.</p>
     <div class="pform rform"><label for="rN">Für so viele Stempel</label><input id="rN" type="number" min="1" max="200" inputmode="numeric">
       <label for="rT">gibt es</label><input id="rT" autocomplete="off" placeholder="z. B. einen Ausflug in die Badi"></div>
     <div class="row"><button class="btn" id="rSave">Speichern</button><button class="btn" id="rClaim" hidden>Belohnung eingelöst</button><span class="small" id="rMsg"></span></div>
-  </div>
-  <div class="page">
-    <h2>Fortschritt</h2>
+  </details>
+  <details class="page sec" id="s-prog"><summary><span><h2>Fortschritt</h2><small id="n-prog"></small></span></summary>
     <div class="stats" id="stats"></div>
     <p class="small" id="poolInfo"></p>
     <details class="how"><summary>So wählt die App die Wörter aus</summary>
@@ -274,19 +279,16 @@ ul.way{margin:0;padding-left:20px}
       <p class="small">Zuerst kommen alle Wörter, die bei «Meine Wörter» unter «Jetzt üben» stehen. Ist die Runde damit noch nicht voll, folgen die fälligen Wörter und ein paar neue – Wörter aus dem Vorrat und solche mit Mustern, die gerade Mühe machen, eher als andere. Läuft es sehr gut, werden die neuen Wörter schwieriger, sonst leichter. Wer ein Wort richtig schreibt, es aber langsam oder mehrmals anhören musste, bekommt es etwas früher wieder.</p>
     </details>
     <ul class="wl" id="wl"></ul>
-  </div>
-  <div class="page">
-    <h2>Problemstellen</h2>
+  </details>
+  <details class="page sec" id="s-prob"><summary><span><h2>Problemstellen</h2><small id="n-prob"></small></span></summary>
     <p class="small" style="margin-top:0">Welche Rechtschreibmuster machen gerade Mühe? Gezählt wird der erste Versuch bei jedem Wort; neuere Versuche zählen mehr.</p>
     <ul class="pl" id="probs"></ul>
     <p class="small" id="strong" hidden></p>
-  </div>
-  <div class="page">
-    <h2>Eingebaute Wörter</h2>
+  </details>
+  <details class="page sec" id="s-built"><summary><span><h2>Eingebaute Wörter</h2><small id="n-built"></small></span></summary>
     <div id="builtin"></div>
-  </div>
-  <div class="page">
-    <h2>Einstellungen</h2>
+  </details>
+  <details class="page sec" id="s-set"><summary><span><h2>Einstellungen</h2><small id="n-set"></small></span></summary>
     <label for="perSel">Wörter pro Runde</label>
     <select id="perSel"><option value="5">5 Wörter</option><option value="10">10 Wörter</option><option value="15">15 Wörter</option><option value="20">20 Wörter</option></select>
     <label for="voice" style="margin-top:14px">Stimme</label>
@@ -312,7 +314,7 @@ ul.way{margin:0;padding-left:20px}
     </details>
     <label class="chk" style="margin-top:12px"><input type="checkbox" id="guardC"> Elternbereich schützen (2 Sekunden gedrückt halten)</label>
     <p class="small ver" id="ver"></p>
-  </div>
+  </details>
   </div>
 </section>
 </main>
@@ -339,9 +341,10 @@ const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
    prog:  Fortschritt pro Wort (eingebaute und eigene) {ok,bad,last,wrongs} und Wiederholungsplan {s,d,due} (fsrs.js)
    stats: Fehlerstatistik pro Rechtschreibmuster (analyse.js)
    level: Klassenstufe 1–3 für die eingebaute Liste
+   open:  offene Abschnitte im Elternbereich (nur auf diesem Gerät)
    offTags/offWords: ausgeschaltete Muster und Wörter der eingebauten Liste
    Die Daten der Version 1 bleiben unter ihrem alten Schlüssel unangetastet liegen. */
-const fresh=()=>({v:2,prio:[],prog:{},stats:{},level:null,offTags:[],offWords:[],per:10,ema:0.8,rate:1,tempo:2,voice:'',kbd:'auto',guard:true});
+const fresh=()=>({v:2,prio:[],prog:{},stats:{},level:null,offTags:[],offWords:[],per:10,ema:0.8,rate:1,tempo:2,voice:'',kbd:'auto',guard:true,open:[]});
 /* Eintrag in «Meine Wörter»: {w,s,note,added,streak,okDay,done,rest}
    done (Zeitpunkt) = an PRIO_DAYS Tagen auf Anhieb richtig · rest = von Hand in den Vorrat gelegt · sonst «Jetzt üben» (isNow) */
 const PRIO_DAYS=3;
@@ -378,7 +381,7 @@ function fromV2(d){const s={...fresh(),...d};
   s.prog={};for(const[w,p]of Object.entries(d.prog||{}))if(p&&typeof p==='object')s.prog[w]=cleanProg(p);
   s.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
   s.level=[1,2,3].includes(d.level)?d.level:null;
-  s.per=[5,10,15,20].includes(d.per)?d.per:10;s.ema=num(d.ema)||0.8;s.guard=d.guard!==false;
+  s.per=[5,10,15,20].includes(d.per)?d.per:10;s.ema=num(d.ema)||0.8;s.guard=d.guard!==false;s.open=Array.isArray(d.open)?d.open.map(String):[];
   s.prio=(Array.isArray(d.prio)?d.prio:[]).filter(o=>o&&typeof o.w==='string'&&o.w).map(cleanPrio);
   takeOwn(s,Array.isArray(d.own)?d.own:[]);
   s.offTags=Array.isArray(d.offTags)?d.offTags.map(String):[];s.offWords=Array.isArray(d.offWords)?d.offWords.map(String):[];
@@ -643,7 +646,7 @@ function renderPractice(){
   if(idle&&!st.level){kbdShow();
     P.innerHTML=`<h2>Willkommen!</h2><p>In welche Klasse gehst du? Danach geht es gleich los.</p>
       <div class="lvls">${[1,2,3].map(l=>`<button class="btn" data-lvl="${l}">${esc(LEVELS[l]||['','3./4. Klasse','5./6. Klasse','ab 7. Klasse'][l])}</button>`).join('')}</div>
-      <p class="small">Das lässt sich später unter «Wörter &amp; Fortschritt» ändern.</p>`;
+      <p class="small">Das lässt sich später unter «Für Eltern» › «Eingebaute Wörter» ändern.</p>`;
     P.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{st.level=+b.dataset.lvl;save();ses=null;renderPractice()});
     maybeApply();return}
   if(idle&&builtinState==='loading'){kbdShow();P.innerHTML='<h2>Einen Moment …</h2><p>Die Wörter werden geladen.</p>';return}
@@ -656,7 +659,7 @@ function renderPractice(){
   if(inRound())saveRound();
   if(!ses.first){kbdShow();
     P.innerHTML=`<h2>Keine Wörter gefunden</h2><p>${builtinState==='failed'?'Die eingebaute Wortliste konnte nicht geladen werden. Bitte mit Internet erneut öffnen.':'Alle Muster oder Wörter sind ausgeschaltet.'}</p><button class="btn pri" id="goW">Zu den Wörtern</button>`;
-    $('goW').onclick=()=>tab('woerter');
+    $('goW').onclick=()=>{tab('woerter');openSec('built')};
     maybeApply();return}
   kbdShow();
   if(ses.phase==='start'){
@@ -777,7 +780,8 @@ function refreshList(){
     const off=!inPool.has(w)?' · gerade ausgeschaltet':'';
     return`<li><button class="ic" data-say="${esc(w)}" aria-label="${esc(w)} anhören">${SPK}</button><span class="w">${esc(w)}${pr?` <em class="tag">${on?'jetzt üben':'Vorrat'}</em>`:''}<small>${note}${last}${off}</small></span><span class="pips" title="${x.s?`merkt sich das Wort etwa ${Math.round(x.s)} Tage`:'noch nicht geübt'}">${[0,1,2,3].map(k=>`<i class="${(F?F.pips(x):0)>k?'on':''}"></i>`).join('')}</span>${starBtn(w,on)}</li>`}).join('')
     ||'<li class="small">Noch nichts geübt.</li>';
-  renderPrio();renderProblems();renderBuiltin();
+  $('n-prog').textContent=practised?`${nWords(practised)} geübt · ${m} ${m===1?'sitzt':'sitzen'}${dueN?` · ${dueN} heute fällig`:''}`:'Noch nichts geübt';
+  renderPrio();renderProblems();renderBuiltin();renderSums();
   $('guardC').checked=st.guard!==false;
   $('kbdSel').value=st.kbd||'auto';$('perSel').value=String(st.per||10);
   $('rate').value=st.rate;$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal';
@@ -785,6 +789,19 @@ function refreshList(){
 $('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),sr=e.target.closest('[data-star]');
   if(sr)toggleStar(sr.dataset.star);
   if(s){const w=info(s.dataset.say);say([w.w,w.s])}});
+
+/* Abschnitte: Im Titel steht das Wichtigste, auch wenn sie zugeklappt sind. Die App merkt sich, welche offen waren. */
+const SECS=['words','ach','prog','prob','built','set'];
+function renderSums(){
+  const now=st.prio.filter(isNow).length,rest=st.prio.length-now,rank=A?A.Stats.ranking(st.stats):[];
+  $('n-words').textContent=st.prio.length?`${now} jetzt üben · ${rest} im Vorrat`:'Noch keine Wörter eingetragen';
+  $('n-prob').textContent=rank.length?rank.slice(0,2).map(x=>tagLabel(x.t)).join(', '):'Noch zu wenig geübt';
+  $('n-built').textContent=builtinState==='ok'?`${LEVELS[st.level||1]}${st.offTags.length||st.offWords.length?' · einiges ausgeschaltet':''}`:'';
+  $('n-set').textContent=`${st.per||10} Wörter pro Runde, Stimme, Tastatur, Sicherung`}
+for(const k of SECS){const d=$('s-'+k);d.open=st.open.includes(k);
+  d.addEventListener('toggle',()=>{if(d.open===st.open.includes(k))return;
+    st.open=d.open?[...st.open,k]:st.open.filter(x=>x!==k);save();if(k==='ach'&&d.open&&!$('parent').hidden)markAchSeen()})}
+function openSec(k){$('s-'+k).open=true;$('s-'+k).scrollIntoView({block:'start'})}
 
 /* Eingebaute Wörter: Klassenstufe, Muster und einzelne Wörter ein-/ausschalten */
 function renderBuiltin(){
@@ -811,7 +828,7 @@ function renderBuiltin(){
 
 $('voice').onchange=e=>{st.voice=e.target.value;save()};
 $('kbdSel').onchange=e=>{st.kbd=e.target.value;save();renderPractice()};
-$('perSel').onchange=e=>{st.per=+e.target.value;save();resetIfIdle()};
+$('perSel').onchange=e=>{st.per=+e.target.value;save();renderPrio();renderSums();resetIfIdle()};
 $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal'};
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
 
@@ -820,7 +837,7 @@ const backup=()=>JSON.stringify({v:2,prio:st.prio,rw:st.rw,prog:st.prog,stats:st
 $('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=backup();$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
 $('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
     if(d&&d.v===2)s=fromV2(d);else if(d&&Array.isArray(d.words))s=fromV1(d);else throw 0;
-    for(const k of['rate','voice','kbd','guard'])s[k]=st[k];
+    for(const k of['rate','voice','kbd','guard','open'])s[k]=st[k];
     st=s;initRewards();save();ses=null;dropRound();refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
   catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
 let armed=false;
@@ -898,7 +915,7 @@ function checkImportLink(){const m=location.hash.match(/prio=([A-Za-z0-9_-]+)/);
 
 /* Elternbereich: leichter Schutz durch Gedrückthalten – kein echtes Schloss */
 let parentOpen=false,holdT=null;
-function showParent(){const open=parentOpen||st.guard===false;$('gate').hidden=open;$('parent').hidden=!open;if(open){markAchSeen();renderAch()}}
+function showParent(){const open=parentOpen||st.guard===false;$('gate').hidden=open;$('parent').hidden=!open;if(open){findNewAch();if($('s-ach').open)markAchSeen();renderAch()}}
 const holdStart=e=>{if(e.type==='keydown'&&(e.repeat||(e.key!==' '&&e.key!=='Enter')))return;e.preventDefault();
   $('holdB').classList.add('on');clearTimeout(holdT);holdT=setTimeout(()=>{parentOpen=true;$('holdB').classList.remove('on');refreshList();showParent()},2000)};
 const holdEnd=()=>{clearTimeout(holdT);$('holdB').classList.remove('on')};
@@ -939,13 +956,17 @@ function renderHeft(){if(!RW)return;
 
 /* Elternbereich: neue Erfolge seit dem letzten Besuch, Belohnung festlegen */
 let achNew=[];
-function markAchSeen(){if(!RW)return;achNew=st.rw.stamps.filter(s=>s.at>st.rw.seenParent);st.rw.seenParent=Date.now();save()}
+/* Neues gilt erst als gesehen, wenn der Abschnitt «Erfolge» offen ist */
+function findNewAch(){if(RW)achNew=st.rw.stamps.filter(s=>s.at>st.rw.seenParent)}
+function markAchSeen(){if(!RW)return;st.rw.seenParent=Date.now();save()}
 function renderAch(){if(!RW){$('newAch').innerHTML='';return}
   const badgesNew=achNew.filter(s=>s.k==='badge'||s.k==='better'),words=achNew.filter(s=>s.k==='word').map(s=>s.d);
-  $('newAch').innerHTML=achNew.length?`<p style="margin-top:0">Neu seit dem letzten Besuch: <b>${achNew.length} ${achNew.length===1?'Stempel':'Stempel'}</b>.${
+  $('newAch').innerHTML=achNew.length?`<p style="margin-top:0">Neu seit dem letzten Besuch: <b>${achNew.length} Stempel</b>.${
       badgesNew.length?` Besonders: ${badgesNew.map(s=>`${esc(s.t.replace('!',''))} bei «${esc(s.d)}»`).join(', ')}.`:''}${words.length?` Neu sicher: ${words.slice(0,8).map(esc).join(', ')}${words.length>8?' …':''}.`:''}</p>
       <div class="stamps">${achNew.slice(-12).reverse().map(s=>stampHtml(s)).join('')}</div><p class="small">Ein Wort der Anerkennung wirkt oft mehr als jede Belohnung.</p>`
     :`<p class="small" style="margin-top:0">Seit dem letzten Besuch nichts Neues. Insgesamt ${st.rw.stamps.length} Stempel, ${Object.keys(st.rw.badges).length} Abzeichen, ${Object.keys(st.rw.coll).length} Wörter in der Sammlung.</p>`;
+  const left=RW.rewardProgress(st.rw),ns=st.rw.stamps.length;
+  $('n-ach').textContent=[achNew.length?`${achNew.length} ${achNew.length===1?'neuer':'neue'} Stempel`:`${ns} Stempel`,left?(left.reached?'Belohnung erreicht':`noch ${left.left} bis zur Belohnung`):''].filter(Boolean).join(' · ');
   const r=st.rw.reward;$('rN').value=r.n||'';$('rT').value=r.text;
   const pr=RW.rewardProgress(st.rw);$('rClaim').hidden=!pr;
   $('rMsg').textContent=pr?(pr.reached?'Erreicht!':`Noch ${pr.left} Stempel.`):''}
