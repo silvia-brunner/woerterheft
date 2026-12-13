@@ -43,14 +43,22 @@ main{max-width:760px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 32px,transparent 32px),repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px)}
 .page+.page{margin-top:18px}
 h2{font:600 24px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 12px}
-.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--rule);background:var(--paper)}
-.dots i.ok{background:var(--good);border-color:var(--good)}.dots i.no{background:var(--bad);border-color:var(--bad)}.dots i.now{border-color:var(--ink)}
+/* Ein Punkt pro Wort, die Anzahl bleibt gleich: leer → voll (richtig) oder halb voll (falsch) → voll (verbessert) */
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid light-dark(#a9b8d8,#4c5f96);background:var(--paper);display:grid;place-items:center}
+.dots i.ok{background:var(--good);border-color:var(--good)}
+.dots i.ok::after{content:"";width:8px;height:4px;margin-top:-2px;border:solid var(--paper);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.dots i.half{border-color:light-dark(#9a6a00,var(--mark));background:linear-gradient(to top,var(--mark) 50%,var(--paper) 50%)}
+.dots i.now{outline:3px solid light-dark(var(--cover),#8fabff);outline-offset:2px}
+@media(max-width:400px){.dots.many{gap:6px}.dots.many i{width:15px;height:15px}.dots.many i.ok::after{width:7px;height:3.5px}}
+.left{margin:0 0 14px;font-size:16px;font-weight:700}
 .listen{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .big{width:96px;height:96px;border-radius:50%;border:0;background:var(--mark);color:#1b1400;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 0 #d9a514;transition:transform .12s}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #d9a514}
 .big svg{width:46px;height:46px}
-.hint{color:var(--muted);font-size:16px;margin:0}
+.slow{--turtle:light-dark(#cfe8d8,#24553f);width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;flex:none}
+.slow svg{width:36px;height:27px}.slow:active{background:var(--mark)}
+.hint{color:var(--muted);font-size:16px;margin:0;flex:1 1 130px}
 .btn{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid var(--cover);background:var(--paper);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--cover);color:#fff}
 :root:not([data-theme=light]) .btn{border-color:light-dark(var(--cover),#6f8fe0)}
@@ -98,18 +106,21 @@ body:has(.upd:not([hidden])) main{padding-bottom:120px}
 /* Eigene Tastatur (keine Wortvorschläge des Handys) */
 .typed{min-height:64px;font:700 clamp(28px,7vw,40px)/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:.02em;border-bottom:3px solid var(--cover);padding:6px 4px;overflow-wrap:anywhere;cursor:text}
 .typed.empty::after{content:attr(data-ph);color:var(--rule);font-weight:400}
-.caret{display:inline-block;width:3px;height:1.05em;background:var(--ink);vertical-align:-.17em;margin:0 1px;animation:blink 1s steps(1) infinite}
-.typed.ro .caret{display:none}
+.caret{display:inline-block;width:3px;height:1.05em;background:var(--ink);vertical-align:-.17em;margin:0 -1.5px;animation:blink 1s steps(1) infinite}
+.typed.ro .caret{display:none}.typed.empty .caret{margin:0 5px 0 0}
 @keyframes blink{50%{opacity:0}}
-#kbd{position:fixed;left:0;right:0;bottom:0;z-index:9;background:light-dark(#d3dbea,#1c2650);padding:7px 3px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -12px rgba(10,30,80,.5);user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.kr{display:flex;gap:4px;max-width:640px;margin:0 auto 5px}.kr:last-child{margin-bottom:0}
-.k{flex:1 1 0;min-width:0;height:48px;padding:0;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font:500 22px/1 "Atkinson Hyperlegible",system-ui,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kbd{--kh:clamp(46px,7.2vh,62px);position:fixed;left:0;right:0;bottom:0;z-index:9;background:light-dark(#d3dbea,#1c2650);padding:7px 3px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -12px rgba(10,30,80,.5);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kr{display:flex;gap:5px;max-width:640px;margin:0 auto 7px}.kr:last-child{margin-bottom:0}
+.k{flex:1 1 0;min-width:0;height:var(--kh);padding:0;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font:500 clamp(22px,calc(var(--kh)*.45),27px)/1 "Atkinson Hyperlegible",system-ui,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .k:active,.k.down{background:var(--mark);color:#1b1400}
 .k.fn{flex:1.55 1 0;background:light-dark(#b5c0d6,#34427a);font-size:20px}
 .k.fn svg{width:24px;height:24px;vertical-align:middle}
 .k[aria-pressed=true]{background:var(--cover);color:#fff}
 .k.lock{box-shadow:inset 0 -4px 0 var(--mark)}
-.k.go{flex:6 1 0;background:var(--cover);color:#fff;font:700 19px/1 "Atkinson Hyperlegible",system-ui,sans-serif}
+.k.go{flex:5 1 0;background:var(--cover);color:#fff;font:700 19px/1 "Atkinson Hyperlegible",system-ui,sans-serif}
+@media(max-height:480px){#kbd{--kh:40px}.kr{margin-bottom:4px}}
+@media(max-width:600px){body.round .sub{display:none}body.round h1{margin-bottom:12px;font-size:26px}body.round header{padding-top:14px}body.round main{padding-top:12px}}
+@media(max-width:360px){.listen .hint.opt{display:none}}
 body.kbd-on main{padding-bottom:calc(var(--kbdh,240px) + 28px)}
 body.kbd-on .upd{bottom:calc(var(--kbdh,240px) + 10px)}
 ul.pl{list-style:none;margin:0;padding:0}
@@ -313,6 +324,7 @@ const KEY='woerterheft-v2', KEY_V1='woerterheft-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const TURTLE='<svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17v3.5h3.5V17M17.5 17v3.5H21V17"/><path d="M5 17c-1.500 0-2.500.500-3 1.500"/><path d="M23 17c2.500 0 3.500-1.200 3.800-3"/><circle cx="27.300" cy="10.500" r="3"/><path d="M4.500 17a9.500 9.500 0 0 1 19 0z" fill="var(--turtle)"/><path d="M14 7.500v4M14 11.500l-4 2M14 11.500l4 2M10 13.500V17M18 13.500V17"/></svg>';
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/></svg>';
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
 
@@ -426,12 +438,25 @@ let ses=null;
    Startbildschirm zum Weitermachen angeboten wird. */
 const KEY_ROUND='woerterheft-runde';
 const ACTIVE=['ask','fix','done'];
+/* Punkte: res[i] = erster Versuch richtig? · fixed[i] = in der Wiederholung verbessert.
+   Ein Eintrag zum Wiederholen kennt sein Wort (i) und die wievielte Wiederholung es ist (n, höchstens REPEATS). */
+const REPEATS=2;
+const openDots=()=>ses.res.filter((r,i)=>r===false&&!ses.fixed[i]).length;
+function roundText(){if(ses.pos<ses.first)return`Wort ${ses.pos+1} von ${ses.first}`;
+  const n=openDots();return n?`Noch ${n} ${n===1?'Wort':'Wörter'} verbessern`:'Alle Wörter verbessert'}
+function dotsHtml(){const at=ses.phase==='end'?-1:cur().retry?cur().i:ses.pos,n=openDots(),ok=ses.res.filter((r,i)=>r||ses.fixed[i]).length;
+  return`<div class="dots${ses.first>10?' many':''}" role="img" aria-label="Fortschritt: ${ok} von ${ses.first} Wörtern fertig${n?`, ${n} noch zu verbessern`:''}">${
+    ses.res.map((r,i)=>`<i class="${r===true||ses.fixed[i]?'ok':r===false?'half':''}${i===at?' now':''}"></i>`).join('')}</div>`}
 const inRound=()=>!!ses&&ACTIVE.includes(ses.phase);
 function saveRound(){try{localStorage.setItem(KEY_ROUND,JSON.stringify(ses))}catch(e){}}
 function dropRound(){held=null;try{localStorage.removeItem(KEY_ROUND)}catch(e){}}
 function loadRound(){try{const r=JSON.parse(localStorage.getItem(KEY_ROUND));
-    return r&&ACTIVE.includes(r.phase)&&Array.isArray(r.q)&&r.q.every(x=>x&&typeof x.w==='string'&&x.w)&&r.q[r.pos]
-      &&Array.isArray(r.res)&&r.res.length===r.first&&r.first>0?r:null}catch(e){return null}}
+    const good=r&&ACTIVE.includes(r.phase)&&Array.isArray(r.q)&&r.q.every(x=>x&&typeof x.w==='string'&&x.w)&&r.q[r.pos]
+      &&Array.isArray(r.res)&&r.res.length===r.first&&r.first>0;
+    if(!good)return null;
+    if(!Array.isArray(r.fixed))r.fixed=r.res.map(()=>false);          // Runde aus einer früheren Version
+    r.q.forEach((x,k)=>{if(x.retry&&!(x.i>=0)){x.i=r.q.findIndex(y=>y.w===x.w);x.n=1;if(k<r.pos)r.fixed[x.i]=true}});
+    return r}catch(e){return null}}
 let held=loadRound(),fromNew=false;                                  // fromNew: «Neue Runde» gewählt, aber noch nicht gestartet
 function pauseRound(){if(!inRound())return;saveRound();held=ses;ses=null;fromNew=false;speech?.stop();$('muteBox').hidden=true}
 /* Nächster Schritt der unterbrochenen Runde: ein schon geprüftes Wort (done) ist erledigt */
@@ -480,7 +505,7 @@ function newSession(){
   const taken=new Set([...rev,...neu].map(x=>x.w));
   const ahead=P.filter(x=>seen(x.w)&&!taken.has(x.w)).sort((a,b)=>r(a.w)-r(b.w)).slice(0,per-taken.size);
   const q=[...pq,...interleave(shuffle([...rev,...neu,...ahead].map(x=>x.w)))];
-  ses={q:q.map(w=>({w,retry:false})),pos:0,res:q.map(()=>null),first:q.length,phase:'start',typed:'',
+  ses={q:q.map(w=>({w,retry:false})),pos:0,res:q.map(()=>null),fixed:q.map(()=>false),first:q.length,phase:'start',typed:'',caret:0,
     plan:{prio:pq.length,due:rev.length,neu:neu.length,ahead:ahead.length},listens:0,slow:false};
 }
 /* Nicht zweimal hintereinander dasselbe Hauptmuster */
@@ -496,6 +521,7 @@ function speakCur(slow){const it=info(cur().w);say([it.w,it.s,it.s?it.w:''],slow
    so erscheint die Gerätetastatur gar nicht erst. Eine angeschlossene Tastatur funktioniert weiterhin. */
 const BKS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>';
 const SHF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4l8 8h-4.5v7h-7v-7H4z"/></svg>';
+const ARR=d=>`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d}"/></svg>`;
 const ROWS=['qwertzuiopü','asdfghjklöä','yxcvbnm'];
 const kb={shift:false,lock:false,lastShift:0};
 const kbdOn=()=>st.kbd==='own'||(st.kbd!=='system'&&matchMedia('(pointer: coarse)').matches);
@@ -507,12 +533,25 @@ function kbdBuild(){
     `<div class="kr">${[...ROWS[0]].map(key).join('')}</div>`+
     `<div class="kr">${[...ROWS[1]].map(key).join('')}</div>`+
     `<div class="kr"><button class="k fn${kb.lock?' lock':''}" data-k="shift" aria-label="Grossbuchstabe" aria-pressed="${up}">${SHF}</button>${[...ROWS[2]].map(key).join('')}<button class="k fn" data-k="back" aria-label="Löschen">${BKS}</button></div>`+
-    `<div class="kr"><button class="k fn" data-k="-" aria-label="Bindestrich">-</button><button class="k go" data-k="enter">Prüfen</button></div>`}
+    `<div class="kr"><button class="k fn" data-k="-" aria-label="Bindestrich">-</button><button class="k fn" data-k="left" aria-label="Cursor nach links">${ARR('M15 5l-8 7 8 7z')}</button><button class="k fn" data-k="right" aria-label="Cursor nach rechts">${ARR('M9 5l8 7-8 7z')}</button><button class="k go" data-k="enter">Prüfen</button></div>`}
 function kbdShow(){
   const on=kbdActive();$('kbd').hidden=!on;document.body.classList.toggle('kbd-on',on);
+  document.body.classList.toggle('round',kbdOn()&&inRound()&&!$('v-ueben').hidden);
   if(on){kbdBuild();document.documentElement.style.setProperty('--kbdh',$('kbd').offsetHeight+'px')}}
 function typedRender(){const el=$('inp');if(!el||el.tagName==='INPUT')return;
-  el.querySelector('.tx').textContent=ses.typed;el.classList.toggle('empty',!ses.typed)}
+  const n=ses.caret=Math.max(0,Math.min(ses.caret??ses.typed.length,ses.typed.length));
+  const spans=s=>[...s].map(c=>`<span>${esc(c)}</span>`).join('');
+  el.querySelector('.tx').innerHTML=spans(ses.typed.slice(0,n));el.querySelector('.tx2').innerHTML=spans(ses.typed.slice(n));
+  el.classList.toggle('empty',!ses.typed)}
+/* Schreiben und Löschen an der Stelle des Cursors (ses.caret = Anzahl Buchstaben davor) */
+function typeAt(c){const t=ses.typed,n=ses.caret;ses.typed=t.slice(0,n)+c+t.slice(n);ses.caret=n+c.length}
+function deleteAt(d){const t=ses.typed,n=ses.caret+(d<0?-1:0);if(n<0||n>=t.length)return;ses.typed=t.slice(0,n)+t.slice(n+1);ses.caret=n}
+/* Ins Wort tippen: Cursor an die nächste Lücke zwischen zwei Buchstaben */
+function caretFromPoint(x,y){const cs=[...$('inp').querySelectorAll('.tx span,.tx2 span')];if(!cs.length)return;
+  let best=0,min=Infinity;
+  cs.forEach((c,i)=>{const r=c.getBoundingClientRect(),dy=Math.max(r.top-y,y-r.bottom,0)*100;     // zuerst die richtige Zeile
+    for(const[k,ex]of[[i,r.left],[i+1,r.right]]){const d=dy+Math.abs(x-ex);if(d<min){min=d;best=k}}});
+  ses.caret=best;typedRender()}
 function kbdPress(k){
   if(!kbdActive())return;
   if(k==='enter'){act();return}
@@ -521,8 +560,10 @@ function kbdPress(k){
     else if(kb.shift&&now-kb.lastShift<400){kb.lock=true}      // zweimal tippen = alles gross
     else kb.shift=!kb.shift;
     kb.lastShift=now;kbdBuild();return}
-  if(k==='back')ses.typed=ses.typed.slice(0,-1);
-  else{ses.typed+=(kb.shift||kb.lock)?k.toUpperCase():k;if(kb.shift&&!kb.lock){kb.shift=false;kbdBuild()}}
+  if(k==='back')deleteAt(-1);
+  else if(k==='left')ses.caret--;
+  else if(k==='right')ses.caret++;
+  else{typeAt((kb.shift||kb.lock)?k.toUpperCase():k);if(kb.shift&&!kb.lock){kb.shift=false;kbdBuild()}}
   typedRender();navigator.vibrate?.(8)}
 $('kbd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)kbdPress(b.dataset.k)});
 // Angeschlossene Tastatur (Computer, Tablet mit Tastatur) auch im Modus «eigene Tastatur»
@@ -532,9 +573,12 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(ses.phase==='done'||kbdActive())){e.preventDefault();act();return}
   if(!kbdActive())return;
   if(e.key==='Backspace'){e.preventDefault();kbdPress('back');return}
-  if(/^[a-zäöüß\- ]$/i.test(e.key)){e.preventDefault();ses.typed+=e.key;typedRender()}});
+  const go={ArrowLeft:ses.caret-1,ArrowRight:ses.caret+1,Home:0,End:ses.typed.length}[e.key];
+  if(go!==undefined){e.preventDefault();ses.caret=go;typedRender();return}
+  if(e.key==='Delete'){e.preventDefault();deleteAt(1);typedRender();return}
+  if(/^[a-zäöüß\- ]$/i.test(e.key)){e.preventDefault();typeAt(e.key);typedRender()}});
 // Bei Wechsel zwischen Hoch- und Querformat Höhe neu messen
-addEventListener('resize',()=>{if(!$('kbd').hidden)document.documentElement.style.setProperty('--kbdh',$('kbd').offsetHeight+'px')});
+addEventListener('resize',()=>{if($('kbd').hidden)return;document.documentElement.style.setProperty('--kbdh',$('kbd').offsetHeight+'px');keepAboveKbd($('inp'))});
 function keepAboveKbd(el){if(!el||$('kbd').hidden)return;
   const limit=innerHeight-$('kbd').offsetHeight-12,r=el.getBoundingClientRect();
   if(r.bottom>limit||r.top<0)scrollBy({top:r.bottom-limit,behavior:'instant'})}
@@ -563,7 +607,6 @@ function renderPractice(){
       :`<h2>Keine Wörter gefunden</h2><p>${builtinState==='failed'?'Die eingebaute Wortliste konnte nicht geladen werden. Bitte mit Internet erneut öffnen.':'Alle Muster oder Wörter sind ausgeschaltet.'}</p><button class="btn pri" id="goW">Zu den Wörtern</button>`;
     $('goW').onclick=()=>tab('woerter');if($('goMix'))$('goMix').onclick=()=>{st.mode='mix';save();ses=null;renderPractice()};
     maybeApply();return}
-  const dots=ses.res.map((r,k)=>`<i class="${r===true?'ok':r===false?'no':''}${k===Math.min(ses.pos,ses.first-1)&&ses.phase!=='end'&&!cur()?.retry?' now':''}"></i>`).join('');
   kbdShow();
   if(ses.phase==='start'){
     const modes=st.own.length?`<div class="seg" role="radiogroup" aria-label="Welche Wörter?">
@@ -574,17 +617,18 @@ function renderPractice(){
     $('go').onclick=startRound;maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
-    P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p>${endExtras()}<button class="btn pri" id="again">Neue Runde</button></div>`;
+    P.innerHTML=`${dotsHtml()}<div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p>${endExtras()}<button class="btn pri" id="again">Neue Runde</button></div>`;
     $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();startRound()};return}
   const it=info(cur().w),own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
   const write=own
-    ?`<div class="write"><div id="inp" class="typed${ses.phase==='done'?' ro':''}" role="textbox" aria-readonly="true" aria-label="Hier schreiben" data-ph="${ph}"><span class="tx"></span><span class="caret"></span></div></div>`
+    ?`<div class="write"><div id="inp" class="typed${ses.phase==='done'?' ro':''}" role="textbox" aria-readonly="true" aria-label="Hier schreiben" data-ph="${ph}"><span class="tx"></span><span class="caret"></span><span class="tx2"></span></div></div>`
     :`<div class="write"><input id="inp" aria-label="Hier schreiben" placeholder="${ph}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>`;
   const fb='<div class="fb" id="fb"></div>';
   // Mit eigener Tastatur steht die Rückmeldung über dem Schreibfeld, damit sie beim Abschreiben sichtbar bleibt.
-  P.innerHTML=`<div class="dots" aria-label="Fortschritt der Runde">${dots}</div>
+  P.innerHTML=`${dotsHtml()}<p class="left">${roundText()}</p>
   <div class="listen"><button class="big" id="play" aria-label="Wort anhören">${SPK}</button>
-    <div><button class="btn" id="slow">Langsam</button><p class="hint" style="margin-top:6px">${cur().retry?'Dieses Wort kommt nochmal.':'Tippe auf den Lautsprecher, so oft du willst.'}</p></div></div>
+    <button class="slow" id="slow" aria-label="Langsam anhören" title="Langsam anhören">${TURTLE}</button>
+    <p class="hint${cur().retry?'':' opt'}">${cur().retry?'Dieses Wort kommt nochmals.':'Tippe, so oft du willst.'}</p></div>
   ${own?fb:''}${write}
   <div class="row"${own&&ses.phase!=='done'?' hidden':''}><button class="btn pri" id="act">${ses.phase==='done'?'Weiter':'Prüfen'}</button></div>
   ${own?'':fb}`;
@@ -595,6 +639,7 @@ function renderPractice(){
   $('act').onclick=act;
   if(own){
     if(ses.phase==='done')ses.typed=ses.lastTyped||'';
+    inp.onclick=e=>{if(kbdActive())caretFromPoint(e.clientX,e.clientY)};
     typedRender();keepAboveKbd(inp);
     if(ses.phase==='done')$('act').focus({preventScroll:true});
     return}
@@ -607,7 +652,7 @@ function showFb(){const fb=$('fb');const it=info(cur().w);
     fb.className='fb show good';fb.innerHTML=`<b class="t">Richtig!</b><div class="word">${esc(it.w)}</div>${
       e.some(s=>s.k==='prio')?'<p class="small earn">Geschafft – dieses wichtige Wort war an drei Tagen richtig. Neuer Stempel!</p>':
       e.some(s=>s.k==='word')?'<p class="small earn">Das Wort sitzt jetzt – neu in deiner Sammlung!</p>':''}`}
-  else if(ses.fb==='fixed'){fb.className='fb show good';fb.innerHTML=`<b class="t">Gut abgeschrieben.</b><p class="small" style="margin:0">Das Wort kommt später nochmal.</p>`}
+  else if(ses.fb==='fixed'||ses.fb==='tomorrow'){fb.className='fb show good';fb.innerHTML=`<b class="t">Gut abgeschrieben.</b><p class="small" style="margin:0">${ses.fb==='fixed'?'Das Wort kommt später nochmals.':'Für heute genug – das Wort kommt ein andermal wieder dran.'}</p>`}
   else{const m=marked(ses.wrong,it.w);const caseOnly=ses.wrong.toLowerCase()===it.w.toLowerCase();
     fb.className='fb show bad';fb.innerHTML=`<b class="t">Fast!</b><div class="small">Du hast geschrieben:</div><div class="word">${m.t||'–'}</div><div class="small" style="margin-top:8px">Richtig ist:</div><div class="word">${m.c}</div><p style="margin:10px 0 0">${caseOnly?'Achte auf die Gross- und Kleinschreibung. ':'Die gelben Buchstaben sind die schwierigen Stellen. '}Schreib das Wort jetzt einmal richtig ab.</p>`}}
 function act(){
@@ -615,7 +660,7 @@ function act(){
   const v=clean(own?ses.typed:inp.value).replace(/ß/g,'ss');
   if(ses.phase==='done'){next();return}
   if(!v){if(!own)inp.focus();return}
-  ses.typed='';kb.shift=false;
+  ses.typed='';ses.caret=0;kb.shift=false;
   if(ses.phase==='ask'){
     const ok=v===it.w,c=cur();
     if(!c.retry){ses.res[ses.pos]=ok;const p=prog(it.w),now=Date.now();
@@ -627,10 +672,12 @@ function act(){
       const prioDone=prioResult(it.w,ok,now);
       if(RW){const e=RW.onAnswer(st.rw,{w:it.w,now,mature:!!F&&F.isMature(p),prioDone});ses.earned=(ses.earned||[]).concat(e);ses.newEarn=e}
       save()}
-    if(ok){ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
+    if(ok){if(c.retry)ses.fixed[c.i]=true;ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
     else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
   }else if(ses.phase==='fix'){
-    if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;if(!cur().retry)ses.q.push({w:cur().w,retry:true});renderPractice()}
+    if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;const c=cur(),i=c.retry?c.i:ses.pos,n=c.retry?c.n+1:1;
+      if(n<=REPEATS)ses.q.push({w:c.w,retry:true,i,n});else{ses.fixed[i]=true;ses.fb='tomorrow'}   // genug für heute
+      renderPractice()}
     else if(own){inp.dataset.ph='Schau genau hin und versuch es nochmal';typedRender()}
     else{inp.value='';inp.placeholder='Schau genau hin und versuch es nochmal';inp.focus()}
   }
@@ -642,7 +689,7 @@ function prioResult(w,ok,now){const x=prioOf(w);if(!x||x.done)return;
   if(!ok){x.streak=0;x.okDay='';return}
   if(x.okDay!==day){x.streak++;x.okDay=day}
   if(x.streak>=PRIO_DAYS){x.done=now;return true}}
-function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.listens=0;ses.slow=false;ses.newEarn=null;
+function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.caret=0;ses.listens=0;ses.slow=false;ses.newEarn=null;
   if(ses.pos>=ses.q.length){
     if(RW){ses.earned=(ses.earned||[]).concat(RW.onRoundEnd(st.rw,{now:Date.now(),stats:A?st.stats:{},rate:A?A.Stats.rate:()=>1,label:tagLabel}));save()}
     ses.phase='end';dropRound();renderPractice();refreshList();return}
