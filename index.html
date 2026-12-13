@@ -43,7 +43,7 @@ main{max-width:760px;margin:0 auto;padding:20px max(4vw,12px) 48px}
 background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 32px,transparent 32px),repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px)}
 .page+.page{margin-top:18px}
 h2{font:600 24px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 12px}
-/* Ein Punkt pro Wort, die Anzahl bleibt gleich: leer → voll (richtig) oder halb voll (falsch) → voll (verbessert) */
+/* Ein Punkt pro Wort, die Anzahl bleibt gleich: leer → voll (richtig) oder halb voll (falsch) → voll (verbessert). Auch beim letzten Mal falsch: bleibt halb voll. */
 .dots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .dots i{width:18px;height:18px;border-radius:50%;border:2px solid light-dark(#a9b8d8,#4c5f96);background:var(--paper);display:grid;place-items:center}
 .dots i.ok{background:var(--good);border-color:var(--good)}
@@ -481,14 +481,15 @@ let ses=null;
    Startbildschirm zum Weitermachen angeboten wird. */
 const KEY_ROUND='woerterheft-runde';
 const ACTIVE=['ask','fix','done'];
-/* Punkte: res[i] = erster Versuch richtig? · fixed[i] = in der Wiederholung verbessert.
+/* Punkte: res[i] = erster Versuch richtig? · fixed[i] = in der Wiederholung verbessert
+   stay = auch beim letzten Mal falsch: bleibt gelb und kommt in dieser Runde nicht mehr.
    Ein Eintrag zum Wiederholen kennt sein Wort (i) und die wievielte Wiederholung es ist (n, höchstens REPEATS). */
 const REPEATS=2;
-const openDots=()=>ses.res.filter((r,i)=>r===false&&!ses.fixed[i]).length;
+const openDots=()=>ses.res.filter((r,i)=>r===false&&!ses.fixed[i]&&!ses.stay.includes(i)).length;
 function roundText(){if(ses.pos<ses.first)return`Wort ${ses.pos+1} von ${ses.first}`;
-  const n=openDots();return n?`Noch ${n} ${n===1?'Wort':'Wörter'} verbessern`:'Alle Wörter verbessert'}
-function dotsHtml(){const at=ses.phase==='end'?-1:cur().retry?cur().i:ses.pos,n=openDots(),ok=ses.res.filter((r,i)=>r||ses.fixed[i]).length;
-  return`<div class="dots${ses.first>10?' many':''}" role="img" aria-label="Fortschritt: ${ok} von ${ses.first} Wörtern fertig${n?`, ${n} noch zu verbessern`:''}">${
+  const n=openDots();return n?`Noch ${n} ${n===1?'Wort':'Wörter'} verbessern`:ses.stay.length?'Fertig für heute':'Alle Wörter verbessert'}
+function dotsHtml(){const at=ses.phase==='end'?-1:cur().retry?cur().i:ses.pos,n=openDots(),s=ses.stay.length,ok=ses.res.filter((r,i)=>r||ses.fixed[i]).length;
+  return`<div class="dots${ses.first>10?' many':''}" role="img" aria-label="Fortschritt: ${ok} von ${ses.first} Wörtern fertig${n?`, ${n} noch zu verbessern`:''}${s?`, ${s} für ein andermal`:''}">${
     ses.res.map((r,i)=>`<i class="${r===true||ses.fixed[i]?'ok':r===false?'half':''}${i===at?' now':''}"></i>`).join('')}</div>`}
 const inRound=()=>!!ses&&ACTIVE.includes(ses.phase);
 function saveRound(){try{localStorage.setItem(KEY_ROUND,JSON.stringify(ses))}catch(e){}}
@@ -497,6 +498,7 @@ function loadRound(){try{const r=JSON.parse(localStorage.getItem(KEY_ROUND));
     const good=r&&ACTIVE.includes(r.phase)&&Array.isArray(r.q)&&r.q.every(x=>x&&typeof x.w==='string'&&x.w)&&r.q[r.pos]
       &&Array.isArray(r.res)&&r.res.length===r.first&&r.first>0;
     if(!good)return null;
+    if(!Array.isArray(r.stay))r.stay=[];
     if(!Array.isArray(r.fixed))r.fixed=r.res.map(()=>false);          // Runde aus einer früheren Version
     r.q.forEach((x,k)=>{if(x.retry&&!(x.i>=0)){x.i=r.q.findIndex(y=>y.w===x.w);x.n=1;if(k<r.pos)r.fixed[x.i]=true}});
     return r}catch(e){return null}}
@@ -548,7 +550,7 @@ function newSession(){
   const taken=new Set([...rev,...neu].map(x=>x.w));
   const ahead=P.filter(x=>seen(x.w)&&!taken.has(x.w)).sort((a,b)=>r(a.w)-r(b.w)).slice(0,per-taken.size);
   const q=[...pq,...interleave(shuffle([...rev,...neu,...ahead].map(x=>x.w)))];
-  ses={q:q.map(w=>({w,retry:false})),pos:0,res:q.map(()=>null),fixed:q.map(()=>false),first:q.length,phase:'start',typed:'',caret:0,
+  ses={q:q.map(w=>({w,retry:false})),pos:0,res:q.map(()=>null),fixed:q.map(()=>false),stay:[],first:q.length,phase:'start',typed:'',caret:0,
     plan:{prio:pq.length,due:rev.length,neu:neu.length,ahead:ahead.length},listens:0,slow:false};
 }
 /* Nicht zweimal hintereinander dasselbe Hauptmuster */
@@ -750,7 +752,7 @@ function act(){
     else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],copyRate())}
   }else if(ses.phase==='fix'){
     if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;const c=cur(),i=c.retry?c.i:ses.pos,n=c.retry?c.n+1:1;
-      if(n<=REPEATS)ses.q.push({w:c.w,retry:true,i,n});else{ses.fixed[i]=true;ses.fb='tomorrow'}   // genug für heute
+      if(n<=REPEATS)ses.q.push({w:c.w,retry:true,i,n});else{ses.stay.push(i);ses.fb='tomorrow'}   // genug für heute, der Punkt bleibt gelb
       renderPractice()}
     else if(own){inp.dataset.ph='Schau genau hin und versuch es nochmal';typedRender()}
     else{inp.value='';inp.placeholder='Schau genau hin und versuch es nochmal';inp.focus()}
