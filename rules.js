@@ -84,7 +84,7 @@
     Fähre:fahren, Männer:Mann, Länder:Land, Kälte:kalt, älter:alt, Ärmel:Arm, gefährlich:Gefahr, Gelände:Land, Getränk:Trank,
     erklären:klar, Stängel:Stange, Gäste:Gast, Wände:Wand, Fälle:Fall, fällt:fallen, hält:halten, täglich:Tag, Gedächtnis:dachte,
     Verständnis:Verstand, Geschäft:schaffen, Rätsel:raten, ändern:anders, Bänke:Bank, hässlich:Hass, ängstlich:Angst,
-    lächerlich:lachen, ungefähr:-, Ärger:-, Träne:-, Käse:-, Mädchen:-, Säge:-, Märchen:-, Lärm:-, Käfig:-, Bär:-, Mähne:-, spät:-, Lärche:-`);
+    lächerlich:lachen, ungefähr:-, Ärger:-, Träne:-, Käse:-, Mädchen:-, Säge:-, Märchen:-, Lärm:-, Käfig:-, Bär:-, Mähne:-, spät:-, Lärche:-, vorwärts:-`);
   const E = table('Wende:wenden, Felle:Fell');
   const AEU = table(`Bäume:Baum, Häuser:Haus, Mäuse:Maus, träumen:Traum, läuten:laut, Gebäude:bauen, Geräusch:rauschen,
     Sträucher:Strauch, Häute:Haut, äusserst:aussen, Säule:-`);
