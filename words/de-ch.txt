@@ -195,7 +195,7 @@ Teer | 3 | doppelvokal | Die Strasse riecht nach frischem Teer.
 Erdbeere | 1 | auslaut, doppelvokal | Die Erdbeere ist reif und süss.
 Kaffee | 2 | doppelkonsonant, doppelvokal, fremdwort | Meine Eltern trinken am Morgen Kaffee.
 
-# ---------- doppelter Mitlaut ----------
+# ---------- Doppelkonsonant ----------
 kommen | 1 | doppelkonsonant | Meine Freunde kommen heute zu Besuch.
 Ball | 1 | doppelkonsonant | Wirf mir den Ball zu!
 Mann | 1 | doppelkonsonant, homophon | Der Mann trägt einen Hut.

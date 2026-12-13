@@ -77,6 +77,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .word{font-size:clamp(26px,6vw,34px);font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere}
 .word .m{background:var(--mark);color:#1b1400;border-radius:4px;padding:0 1px}
 .word .x{color:var(--bad);text-decoration:line-through}
+.rule{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--paper);font-size:16px;line-height:1.4}
+.rule p{margin:0}.rule p+p{margin-top:8px}
 .small{font-size:15px;color:var(--muted)}
 .end{text-align:center;padding:12px 0}
 .end .score{font:600 clamp(40px,10vw,64px)/1 Fredoka,system-ui,sans-serif;color:var(--cover);margin:10px 0}
@@ -315,6 +317,7 @@ ul.way{margin:0;padding-left:20px}
 <div class="upd" id="upd" role="status" hidden><span>Neue Version bereit. Sie wird geladen, sobald du fertig bist.</span><button class="btn" id="updB">Jetzt laden</button></div>
 
 <script src="analyse.js"></script>
+<script src="rules.js"></script>
 <script src="fsrs.js"></script>
 <script src="rewards.js"></script>
 <script src="speech.js"></script>
@@ -384,7 +387,7 @@ const mature=w=>!!F&&F.isMature(st.prog[w]);
 const seen=w=>{const p=st.prog[w];return!!p&&p.ok+p.bad>0};
 
 /* ---------- Eingebaute Wortliste und Muster je Wort ---------- */
-const A=window.Analyse||null;
+const A=window.Analyse||null,RU=window.Rules||null;
 let BUILTIN=new Map(),TAGINFO={},LEVELS={},builtinState='loading';
 fetch('words/de-ch.json').then(r=>r.json()).then(d=>{
   BUILTIN=new Map(d.words.map(e=>[e.w,e]));TAGINFO=d.meta.tags;LEVELS=d.meta.levels;builtinState='ok';
@@ -660,7 +663,8 @@ function showFb(){const fb=$('fb');const it=info(cur().w);
       e.some(s=>s.k==='word')?'<p class="small earn">Das Wort sitzt jetzt – neu in deiner Sammlung!</p>':''}`}
   else if(ses.fb==='fixed'||ses.fb==='tomorrow'){fb.className='fb show good';fb.innerHTML=`<b class="t">Gut abgeschrieben.</b><p class="small" style="margin:0">${ses.fb==='fixed'?'Das Wort kommt später nochmals.':'Für heute genug – das Wort kommt ein andermal wieder dran.'}</p>`}
   else{const m=marked(ses.wrong,it.w);const caseOnly=ses.wrong.toLowerCase()===it.w.toLowerCase();
-    fb.className='fb show bad';fb.innerHTML=`<b class="t">Fast!</b><div class="small">Du hast geschrieben:</div><div class="word">${m.t||'–'}</div><div class="small" style="margin-top:8px">Richtig ist:</div><div class="word">${m.c}</div><p style="margin:10px 0 0">${caseOnly?'Achte auf die Gross- und Kleinschreibung. ':'Die gelben Buchstaben sind die schwierigen Stellen. '}Schreib das Wort jetzt einmal richtig ab.</p>`}}
+    const rules=RU?RU.explain(ses.wrong,it.w,tagsFor(it.w)):[];   // Regeln zum tatsächlichen Fehler (rules.js)
+    fb.className='fb show bad';fb.innerHTML=`<b class="t">Fast!</b><div class="small">Du hast geschrieben:</div><div class="word">${m.t||'–'}</div><div class="small" style="margin-top:8px">Richtig ist:</div><div class="word">${m.c}</div>${rules.length?`<div class="rule">${rules.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}${rules.length?'':`<p style="margin:10px 0 0">${caseOnly?'Achte auf die Gross- und Kleinschreibung. ':'Die gelben Buchstaben sind die schwierigen Stellen. '}Schreib das Wort jetzt einmal richtig ab.</p>`}`}}
 function act(){
   const it=info(cur().w),inp=$('inp'),own=inp.tagName!=='INPUT';
   const v=clean(own?ses.typed:inp.value).replace(/ß/g,'ss');
