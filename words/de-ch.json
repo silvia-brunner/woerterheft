@@ -494,6 +494,7 @@
 {"w":"Volk","lvl":2,"tags":[{"t":"v-ph","at":[[0,1]]}],"s":"Das Volk jubelt der Königin zu."},
 {"w":"verlieren","lvl":1,"tags":[{"t":"v-ph","at":[[0,1]]},{"t":"ie","at":[[4,6]]}],"s":"Niemand möchte das Spiel verlieren."},
 {"w":"vorbei","lvl":1,"tags":[{"t":"v-ph","at":[[0,1]]}],"s":"Die Ferien sind leider schon vorbei."},
+{"w":"vorwärts","lvl":2,"tags":[{"t":"v-ph","at":[[0,1]]},{"t":"ae-e","at":[[4,5]]}],"s":"Das Auto rollt langsam vorwärts."},
 {"w":"Vase","lvl":2,"tags":[{"t":"v-ph","at":[[0,1]]},{"t":"fremdwort","at":[[0,4]]}],"s":"Die Blumen stehen in einer Vase."},
 {"w":"Vulkan","lvl":2,"tags":[{"t":"v-ph","at":[[0,1]]},{"t":"fremdwort","at":[[0,6]]}],"s":"Der Vulkan spuckt Feuer und Asche."},
 {"w":"Klavier","lvl":2,"tags":[{"t":"v-ph","at":[[3,4]]},{"t":"ie","at":[[4,6]]},{"t":"fremdwort","at":[[0,7]]}],"s":"Sie spielt seit drei Jahren Klavier."},

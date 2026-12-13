@@ -528,6 +528,7 @@ Vorsicht | 1 | v-ph | An der Strasse ist Vorsicht nötig.
 Volk | 2 | v-ph | Das Volk jubelt der Königin zu.
 verlieren | 1 | v-ph, ie | Niemand möchte das Spiel verlieren.
 vorbei | 1 | v-ph | Die Ferien sind leider schon vorbei.
+vorwärts | 2 | v-ph, ae-e | Das Auto rollt langsam vorwärts.
 Vase | 2 | v-ph, fremdwort | Die Blumen stehen in einer Vase.
 Vulkan | 2 | v-ph, fremdwort | Der Vulkan spuckt Feuer und Asche.
 Klavier | 2 | v-ph, ie, fremdwort | Sie spielt seit drei Jahren Klavier.
