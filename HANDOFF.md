@@ -46,11 +46,11 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 ## Datenmodell (localStorage `woerterheft-v2`)
 
 ```
-{ v:2, own:[{w,s}], prio:[{w,s,note,added,streak,okDay,done}],
+{ v:2, prio:[{w,s,note,added,streak,okDay,done,rest}],  // «Meine Wörter»: «Jetzt üben», ausser done (geschafft) oder rest (Vorrat)
   prog:{ Wort:{ok,bad,last,wrongs?,s,d,due,run,day} },  // s/d/due = FSRS, run/day = richtige Tage in Folge
   stats:{ muster:{a,b,n,err,ex} },                  // analyse.js
   rw:{stamps,coll,badges,better,worst,weeks,days,goal,seenParent,reward},
-  level:1|2|3|null, mode:'mix'|'own', offTags, offWords, per, ema,
+  level:1|2|3|null, offTags, offWords, per, ema,
   rate, voice, kbd, guard }                         // die letzten vier: pro Gerät, nicht in der Sicherung
 ```
 
@@ -58,13 +58,14 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 - `woerterheft-v1` (altes Format) wird beim Laden übernommen (`fromV1`) und bleibt als Rückfall liegen.
 - Alter Zähler `lvl` → FSRS über `F.fromLevel` (in `cleanProg`).
 - Die Sicherung (Elternbereich → Einstellungen) enthält alles ausser den gerätebezogenen Werten und liest auch v1.
-- **Nichts Verdientes wegnehmen:** «Fortschritt zurücksetzen» löscht `prog`, `stats` und die Prio-Zähler, behält aber `own`, `prio` und `rw`.
+- **Nichts Verdientes wegnehmen:** «Fortschritt zurücksetzen» löscht `prog`, `stats` und die Prio-Zähler, behält aber `prio` und `rw`.
+- Bis #25 gab es zwei Listen (`own` und `prio`, dazu `mode`). `takeOwn` legt `own` beim Laden und aus alten Sicherungen in den Vorrat.
 
 ## Ablauf einer Runde (`newSession`)
 
-1. Offene Prioritätswörter zuerst, höchstens die halbe Runde
+1. Alle Wörter unter «Jetzt üben» zuerst, auch wenn die Runde dadurch länger wird
 2. Fällige Wiederholungen (tiefste Abrufwahrscheinlichkeit zuerst), mit Platz für 2–4 neue
-3. Neue Wörter, gewichtet: eigene ×4, schwache Muster bis ×4, Stufe je nach Trefferquote `ema`
+3. Neue Wörter, gewichtet: Wörter aus dem Vorrat ×4, schwache Muster bis ×4, Stufe je nach Trefferquote `ema`
 4. Auffüllen mit den unsichersten Wörtern, dann `interleave` (nicht zweimal dasselbe Hauptmuster)
 
 Falsche Wörter kommen am Schluss nochmals, höchstens zweimal (`REPEATS`). Die Zahl der Punkte oben bleibt gleich: halb voll = noch zu verbessern (`ses.fixed`).
@@ -90,7 +91,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 ## Stand der Issues
 
 - Erledigt: #2 Fehleranalyse, #3 FSRS, #4 Liste in der Übung, #5 Prioritätswörter und Elternbereich, #6 Updates, #7 Belohnungen, #9 eigene Tastatur.
-- **Offen: #1.** Die Liste ist fertig und online. Es fehlt nur Silvias inhaltliche Durchsicht von `words/de-ch.txt` (vor allem der Stufen). Danach schliesst sie das Issue.
+- Seither erledigt: #1 und #18–#33 (siehe GitHub). In Arbeit: #25 eine Liste, danach #36 einklappbarer Elternbereich.
 
 ## Noch nicht geprüft / bekannte Grenzen
 
@@ -104,6 +105,5 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 ## Mögliche nächste Schritte
 
 1. Silvia beim Test auf dem Handy der Tochter unterstützen und Rückmeldungen als Issues erfassen.
-2. Wortliste nach Silvias Durchsicht anpassen und #1 schliessen.
-3. `woerterheft.html` entfernen, falls nicht mehr gebraucht (fragen).
-4. Ein `CLAUDE.md` mit den Konventionen von oben anlegen, falls gewünscht.
+2. `woerterheft.html` entfernen, falls nicht mehr gebraucht (fragen).
+3. Ein `CLAUDE.md` mit den Konventionen von oben anlegen, falls gewünscht.
