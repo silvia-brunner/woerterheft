@@ -157,6 +157,8 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 .pform input{width:100%;font:inherit;padding:10px 12px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);margin-bottom:10px}
 .pform label{margin:0 0 4px}
 .okc{color:var(--good)}
+.warn,small.due{color:var(--bad)!important;font-weight:700}
+.ask{margin-top:12px;padding:12px 14px;border:3px solid var(--mark);border-radius:12px}.ask p{margin:0 0 10px}
 .ic.star[aria-pressed=true]{color:#d9a514}.ic.star[aria-pressed=true] svg{fill:var(--mark)}
 .hold{position:relative;overflow:hidden;width:100%;max-width:420px;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hold span{position:relative;z-index:1}
@@ -288,6 +290,28 @@ ul.way{margin:0;padding-left:20px}
   <details class="page sec" id="s-built"><summary><span><h2>Eingebaute Wörter</h2><small id="n-built"></small></span></summary>
     <div id="builtin"></div>
   </details>
+  <details class="page sec" id="s-back"><summary><span><h2>Sicherung</h2><small id="n-back"></small></span></summary>
+    <p class="small" style="margin-top:0">Wörter, Fortschritt und Stempel sind nur in diesem Browser auf diesem Gerät gespeichert. Eine Sicherung ist eine Datei, mit der sich alles wiederherstellen oder auf ein anderes Gerät übertragen lässt. Die App schickt nichts an einen Server.</p>
+    <p class="warn" id="bHint" role="status" hidden></p>
+    <div id="bAuto">
+      <h3 class="h3">Automatisch nach jeder Runde</h3>
+      <p class="small" id="bInfo" style="margin-top:0"></p>
+      <div class="row"><button class="btn pri" id="bPick">Ordner wählen</button><button class="btn pri" id="bAllow" hidden>Zugriff bestätigen</button><button class="btn" id="bOff" hidden>Ausschalten</button><span class="small" id="bMsg" role="status"></span></div>
+    </div>
+    <h3 class="h3">Von Hand</h3>
+    <p class="small" style="margin-top:0">Zum Beispiel ab und zu in die Cloud – dann sind die Daten auch sicher, wenn das Gerät verloren geht.</p>
+    <div class="row"><button class="btn" id="bSave">Sicherung speichern</button><span class="small" id="bSaveMsg" role="status"></span></div>
+    <h3 class="h3">Sicherung laden</h3>
+    <div class="row"><button class="btn" id="bOpen">Datei auswählen</button><input type="file" id="bFile" accept=".json,.txt,application/json,text/plain" hidden><span class="small" id="restMsg" role="status"></span></div>
+    <div class="ask" id="bAsk" hidden></div>
+    <details>
+      <summary>Als Text kopieren oder einfügen</summary>
+      <div class="row"><button class="btn" id="copyB">Sicherung kopieren</button><span class="small" id="copyMsg" role="status"></span></div>
+      <label for="restore" style="margin-top:12px">Sicherung einfügen</label>
+      <textarea id="restore" style="min-height:90px" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="restB">Text laden</button></div>
+    </details>
+  </details>
   <details class="page sec" id="s-set"><summary><span><h2>Einstellungen</h2><small id="n-set"></small></span></summary>
     <label for="perSel">Wörter pro Runde</label>
     <select id="perSel"><option value="5">5 Wörter</option><option value="10">10 Wörter</option><option value="15">15 Wörter</option><option value="20">20 Wörter</option></select>
@@ -305,12 +329,9 @@ ul.way{margin:0;padding-left:20px}
     </select>
     <p class="small">Die eigene Tastatur zeigt keine Wortvorschläge – die Tastatur des Handys verrät oft die richtige Schreibweise.</p>
     <details>
-      <summary>Sicherung &amp; Zurücksetzen</summary>
-      <p class="small">Die Wörter und der Fortschritt sind nur in diesem Browser auf diesem Gerät gespeichert. Mit einer Sicherung lassen sie sich auf ein anderes Gerät übertragen.</p>
-      <div class="row"><button class="btn" id="copyB">Sicherung kopieren</button><span class="small" id="copyMsg"></span></div>
-      <label for="restore" style="margin-top:12px">Sicherung einfügen</label>
-      <textarea id="restore" style="min-height:90px" spellcheck="false"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn" id="restB">Sicherung laden</button><button class="btn" id="resetB">Fortschritt zurücksetzen</button><span class="small" id="restMsg"></span></div>
+      <summary>Fortschritt zurücksetzen</summary>
+      <p class="small">Löscht den Lernfortschritt und die Problemstellen. «Meine Wörter», Stempel und Sammlung bleiben. Am besten vorher eine Sicherung speichern.</p>
+      <div class="row"><button class="btn" id="resetB">Fortschritt zurücksetzen</button><span class="small" id="resetMsg" role="status"></span></div>
     </details>
     <label class="chk" style="margin-top:12px"><input type="checkbox" id="guardC"> Elternbereich schützen (2 Sekunden gedrückt halten)</label>
     <p class="small ver" id="ver"></p>
@@ -326,6 +347,7 @@ ul.way{margin:0;padding-left:20px}
 <script src="fsrs.js"></script>
 <script src="rewards.js"></script>
 <script src="speech.js"></script>
+<script src="backup.js"></script>
 <script>
 {
 const KEY='woerterheft-v2', KEY_V1='woerterheft-v1';
@@ -376,7 +398,7 @@ function fromV1(d){  // Version 1: {words:[{w,s,lvl,ok,bad,last,wrongs}], sample
   return s}
 /* Früher war 0.85 als Tempo voreingestellt. Wer den Regler nie verstellt hat, bekommt einmalig das neue Tempo 1 (#31). */
 const OLD_RATE=0.85;
-function fromV2(d){const s={...fresh(),...d};
+function fromV2(d){const s={...fresh(),...d};delete s.at;
   if(!d.tempo){if(s.rate===OLD_RATE)s.rate=1;s.tempo=2}
   s.prog={};for(const[w,p]of Object.entries(d.prog||{}))if(p&&typeof p==='object')s.prog[w]=cleanProg(p);
   s.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
@@ -391,11 +413,12 @@ function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY_V1));if(d&&Array.isArray(d.words))return fromV1(d)}catch(e){}
   return fresh()}
 let st=load();
+let bkDirty=false;                                                  // geändert seit der letzten automatischen Sicherung
 /* Belohnungen (rewards.js). Verdientes bleibt: Was schon in der Sammlung ist, sitzt auch nach der Drei-Tage-Regel (fsrs.js) */
 function initRewards(){if(!RW)return;st.rw=RW.init(st.rw);
   for(const[w,p]of Object.entries(st.prog))if(F)F.initRun(p,!!st.rw.coll[w])}
 initRewards();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function save(){bkDirty=true;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 save();
 const prog=w=>st.prog[w]||(st.prog[w]={ok:0,bad:0,last:0});
 const mature=w=>!!F&&F.isMature(st.prog[w]);
@@ -478,7 +501,7 @@ function loadRound(){try{const r=JSON.parse(localStorage.getItem(KEY_ROUND));
     r.q.forEach((x,k)=>{if(x.retry&&!(x.i>=0)){x.i=r.q.findIndex(y=>y.w===x.w);x.n=1;if(k<r.pos)r.fixed[x.i]=true}});
     return r}catch(e){return null}}
 let held=loadRound(),fromNew=false;                                  // fromNew: «Neue Runde» gewählt, aber noch nicht gestartet
-function pauseRound(){if(!inRound())return;saveRound();held=ses;ses=null;fromNew=false;speech?.stop();$('muteBox').hidden=true}
+function pauseRound(){if(!inRound())return;saveRound();held=ses;ses=null;fromNew=false;speech?.stop();$('muteBox').hidden=true;autoBackup()}
 /* Nächster Schritt der unterbrochenen Runde: ein schon geprüftes Wort (done) ist erledigt */
 function heldText(){const k=held.pos+(held.phase==='done'?1:0),left=held.q.length-k;
   return k<held.first?`Weiter bei Wort ${k+1} von ${held.first}`:left>0?`Weiter: noch ${left} ${left===1?'Wort':'Wörter'} verbessern`:'Runde abschliessen'}
@@ -653,7 +676,7 @@ function renderPractice(){
   if(idle&&held&&!fromNew){kbdShow();
     P.innerHTML=`<h2>Schön, bist du wieder da!</h2><p>Deine letzte Runde ist noch nicht fertig. Alles, was du geschrieben hast, ist gespeichert.</p>
       <div class="row"><button class="btn pri" id="resume">${heldText()}</button><button class="btn" id="fresh">Neue Runde</button></div>`;
-    $('resume').onclick=resumeRound;$('fresh').onclick=()=>{fromNew=true;ses=null;renderPractice()};
+    $('resume').onclick=()=>withFolder(resumeRound);$('fresh').onclick=()=>{fromNew=true;ses=null;renderPractice()};
     maybeApply();return}
   if(!ses)newSession();
   if(inRound())saveRound();
@@ -664,11 +687,11 @@ function renderPractice(){
   kbdShow();
   if(ses.phase==='start'){
     P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${planText()}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
-    $('go').onclick=startRound;maybeApply();return}
+    $('go').onclick=()=>withFolder(startRound);maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
     P.innerHTML=`${dotsHtml()}<div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p>${endExtras()}<button class="btn pri" id="again">Neue Runde</button></div>`;
-    $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();startRound()};return}
+    $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}withFolder(()=>{newSession();startRound()})};return}
   const it=info(cur().w),own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
   const write=own
     ?`<div class="write"><div id="inp" class="typed${ses.phase==='done'?' ro':''}" role="textbox" aria-readonly="true" aria-label="Hier schreiben" data-ph="${ph}"><span class="tx"></span><span class="caret"></span><span class="tx2"></span></div></div>`
@@ -743,7 +766,7 @@ function prioResult(w,ok,now){const x=prioOf(w);if(!x||!isNow(x))return;
 function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.caret=0;ses.listens=0;ses.slow=false;ses.newEarn=null;
   if(ses.pos>=ses.q.length){
     if(RW){ses.earned=(ses.earned||[]).concat(RW.onRoundEnd(st.rw,{now:Date.now(),stats:A?st.stats:{},rate:A?A.Stats.rate:()=>1,label:tagLabel}));save()}
-    ses.phase='end';dropRound();renderPractice();refreshList();return}
+    ses.phase='end';dropRound();renderPractice();refreshList();autoBackup();keepData();return}
   ses.phase='ask';renderPractice();speakCur()}
 
 /* ---------- Problemstellen (Elternansicht) ---------- */
@@ -791,13 +814,14 @@ $('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),sr=e
   if(s){const w=info(s.dataset.say);say([w.w,w.s])}});
 
 /* Abschnitte: Im Titel steht das Wichtigste, auch wenn sie zugeklappt sind. Die App merkt sich, welche offen waren. */
-const SECS=['words','ach','prog','prob','built','set'];
+const SECS=['words','ach','prog','prob','built','back','set'];
 function renderSums(){
   const now=st.prio.filter(isNow).length,rest=st.prio.length-now,rank=A?A.Stats.ranking(st.stats):[];
   $('n-words').textContent=st.prio.length?`${now} jetzt üben · ${rest} im Vorrat`:'Noch keine Wörter eingetragen';
   $('n-prob').textContent=rank.length?rank.slice(0,2).map(x=>tagLabel(x.t)).join(', '):'Noch zu wenig geübt';
   $('n-built').textContent=builtinState==='ok'?`${LEVELS[st.level||1]}${st.offTags.length||st.offWords.length?' · einiges ausgeschaltet':''}`:'';
-  $('n-set').textContent=`${st.per||10} Wörter pro Runde, Stimme, Tastatur, Sicherung`}
+  $('n-set').textContent=`${st.per||10} Wörter pro Runde, Stimme, Tastatur`;
+  renderBackup()}
 for(const k of SECS){const d=$('s-'+k);d.open=st.open.includes(k);
   d.addEventListener('toggle',()=>{if(d.open===st.open.includes(k))return;
     st.open=d.open?[...st.open,k]:st.open.filter(x=>x!==k);save();if(k==='ach'&&d.open&&!$('parent').hidden)markAchSeen()})}
@@ -833,16 +857,81 @@ $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.r
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
 
 /* Sicherung: Wörter, Fortschritt, Statistik und Auswahl (Stimme und Tastatur gehören zum Gerät) */
-const backup=()=>JSON.stringify({v:2,prio:st.prio,rw:st.rw,prog:st.prog,stats:st.stats,level:st.level,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
+const backup=()=>JSON.stringify({v:2,at:Date.now(),prio:st.prio,rw:st.rw,prog:st.prog,stats:st.stats,level:st.level,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
 $('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=backup();$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
-$('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
-    if(d&&d.v===2)s=fromV2(d);else if(d&&Array.isArray(d.words))s=fromV1(d);else throw 0;
-    for(const k of['rate','voice','kbd','guard','open'])s[k]=st[k];
-    st=s;initRewards();save();ses=null;dropRound();refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
-  catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
+/* Laden: zuerst zeigen, was in der Sicherung ist, dann fragen. Danach lässt es sich rückgängig machen. */
+function restore(text){const b=BK.read(text);if(!b)return false;
+  const s=b.data.v===2?fromV2(b.data):fromV1(b.data);
+  for(const k of['rate','voice','kbd','guard','open'])s[k]=st[k];
+  st=s;initRewards();save();ses=null;dropRound();refreshList();renderPractice();return true}
+const contents=i=>`${nWords(i.practised)} geübt, ${i.words} bei «Meine Wörter», ${i.stamps} Stempel`;
+function offerRestore(text){const box=$('bAsk'),b=BK.read(text);
+  if(!b){box.hidden=true;flash('restMsg','Das ist keine gültige Sicherung. Es wurde nichts geändert.');return}
+  $('restMsg').textContent='';const old=backup(),now=BK.read(old).info;
+  box.innerHTML=`<p><b>${b.info.at?`Sicherung vom ${fmtWhen(b.info.at)}`:'Sicherung ohne Datum'}:</b> ${contents(b.info)}.</p>
+    <p><b>Jetzt auf diesem Gerät:</b> ${contents(now)}.</p><p>Die Sicherung ersetzt alles, was jetzt da ist.</p>
+    <div class="row"><button class="btn pri" id="bYes">Ersetzen</button><button class="btn" id="bNo">Abbrechen</button></div>`;
+  box.hidden=false;box.scrollIntoView({block:'nearest'});
+  $('bNo').onclick=()=>{box.hidden=true};
+  $('bYes').onclick=()=>{
+    try{restore(text)}catch(e){restore(old);box.hidden=true;flash('restMsg','Die Sicherung liess sich nicht laden. Es wurde nichts geändert.');return}
+    $('restore').value='';formDirty=false;
+    box.innerHTML='<p><b>Sicherung geladen.</b></p><div class="row"><button class="btn" id="bUndo">Rückgängig</button><button class="btn" id="bDone">Schliessen</button></div>';
+    $('bUndo').onclick=()=>{restore(old);box.hidden=true;flash('restMsg','Rückgängig gemacht.')};
+    $('bDone').onclick=()=>{box.hidden=true}}}
+$('restB').onclick=()=>offerRestore($('restore').value);
+$('bOpen').onclick=()=>$('bFile').click();
+$('bFile').onchange=async()=>{const f=$('bFile').files[0];$('bFile').value='';if(!f)return;
+  try{if(f.size>5e6)throw 0;offerRestore(await f.text())}catch(e){flash('restMsg','Die Datei liess sich nicht lesen.')}};
+
+/* Sichern (backup.js): automatisch in einen Ordner oder von Hand. Wann zuletzt gesichert wurde, gehört zum Gerät. */
+const BK=window.Backup,KEY_BK='woerterheft-sicherung';
+let bkLast=0;try{bkLast=num(localStorage.getItem(KEY_BK))}catch(e){}
+const fmtWhen=ts=>`${new Date(ts).toLocaleDateString('de-CH',{day:'numeric',month:'numeric',year:'numeric'})}, ${new Date(ts).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}`;
+const canPick=()=>'showDirectoryPicker' in window;
+const auto=BK.createAuto({getText:backup,onChange:renderBackup,onSaved});
+function onSaved(ts){bkLast=ts;try{localStorage.setItem(KEY_BK,String(ts))}catch(e){}renderBackup()}
+function renderBackup(){
+  const s=auto.state(),open=BK.daysSince(st.rw?.days||[],bkLast),due=open>=BK.HINT_DAYS;
+  const last=bkLast?`zuletzt ${dayOf(bkLast)===dayOf(Date.now())?'heute':fmtDay(bkLast)}`:'noch nie gesichert';
+  const n=$('n-back');n.textContent=s==='ok'&&!due?`Automatisch · ${last}`:s==='none'?last[0].toUpperCase()+last.slice(1):`Automatische Sicherung unterbrochen · ${last}`;
+  if(s==='ask'&&!due)n.textContent=`Automatisch · ${last}`;            // Zugriff wird beim nächsten «Los geht’s» bestätigt
+  n.classList.toggle('due',due||s==='error');
+  const hint=s==='error'?'Die letzte automatische Sicherung hat nicht geklappt. Gibt es den Ordner noch? Wähle ihn sonst neu.'
+    :due?`Seit der letzten Sicherung wurde an ${open} Tagen geübt. Bitte sichere die Daten.`:'';
+  $('bHint').hidden=!hint;$('bHint').textContent=hint;
+  $('bPick').hidden=!canPick();$('bPick').textContent=s==='none'?'Ordner wählen':'Anderer Ordner';$('bPick').classList.toggle('pri',s==='none');
+  $('bAllow').hidden=s!=='ask';$('bOff').hidden=s==='none';
+  $('bInfo').textContent=!canPick()?'Dieser Browser kann nicht von selbst in einen Ordner sichern. Bitte ab und zu von Hand sichern.'
+    :s==='none'?'Wähle einmal einen Ordner, am besten einen neuen mit dem Namen «Wörterheft». Danach sichert die App nach jeder Runde, mit einer Datei pro Tag. Die letzten 14 bleiben erhalten. Nach dem Öffnen der App fragt das Gerät bei «Los geht’s» vielleicht, ob sie in den Ordner schreiben darf.'
+    :`Ordner «${auto.folder()}» · ${bkLast?`letzte Sicherung: ${fmtWhen(bkLast)}`:'noch keine Sicherung'}${s==='ask'?'. Der Zugriff muss neu bestätigt werden, hier oder beim nächsten «Los geht’s».':''}`}
+/* Nach einer Runde, beim Unterbrechen, beim Verlassen des Elternbereichs und wenn die App in den Hintergrund geht */
+function autoBackup(){if(!bkDirty)return;bkDirty=false;auto.run().then(good=>{if(!good)bkDirty=true})}
+/* Vor einer Runde den Zugriff auf den Ordner bestätigen lassen – höchstens einmal pro Start, und geübt wird in jedem Fall */
+let asking=false;
+function withFolder(go){if(asking)return;if(!auto.needsAsk()){go();return}asking=true;auto.ask().finally(()=>{asking=false;go()})}
+$('bPick').onclick=async()=>{let d;
+  try{d=await window.showDirectoryPicker({id:'woerterheft',mode:'readwrite',startIn:'documents'})}
+  catch(e){if(e.name!=='AbortError')flash('bMsg','Der Ordner liess sich nicht öffnen.');return}
+  try{flash('bMsg',await auto.choose(d)?'Gesichert. Ab jetzt geht es automatisch.':'In diesen Ordner lässt sich nicht schreiben. Bitte einen anderen wählen.')}
+  catch(e){flash('bMsg','Der Ordner liess sich nicht merken.')}};
+$('bAllow').onclick=async()=>{const good=await auto.ask(true)&&await auto.run();flash('bMsg',good?'Gesichert.':'Ohne Bestätigung kann die App nicht sichern.')};
+$('bOff').onclick=async()=>{try{await auto.forget()}catch(e){}flash('bMsg','Ausgeschaltet. Die Dateien im Ordner bleiben.')};
+/* Auf Handy und Tablet teilen, sonst herunterladen. Manche Browser teilen nur Textdateien, darum notfalls .txt. */
+$('bSave').onclick=async()=>{const text=backup(),now=Date.now();
+  if(matchMedia('(pointer: coarse)').matches&&navigator.canShare){
+    const f=[new File([text],BK.fileName(now),{type:'application/json'}),new File([text],BK.fileName(now,'txt'),{type:'text/plain'})].find(x=>navigator.canShare({files:[x]}));
+    if(f)try{await navigator.share({files:[f],title:'Sicherung Mein Wörterheft'});onSaved(now);flash('bSaveMsg','Gesichert.');return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=BK.fileName(now);
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  onSaved(now);flash('bSaveMsg',`Heruntergeladen: ${a.download}`)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoBackup()});
+/* Den Browser bitten, die Daten nicht von selbst zu löschen. Firefox würde dafür das Kind fragen, darum dort nicht. */
+function keepData(){if(!/firefox/i.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{})}
+
 let armed=false;
 $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
-  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';if(x.done){x.done=0;x.rest=true}});save();ses=null;dropRound();armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. «Meine Wörter», Stempel und Sammlung bleiben.'};
+  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';if(x.done){x.done=0;x.rest=true}});save();ses=null;dropRound();armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('resetMsg').textContent='Zurückgesetzt. «Meine Wörter», Stempel und Sammlung bleiben.'};
 
 /* ---------- Meine Wörter (Eltern): «Jetzt üben» und Vorrat ---------- */
 const fmtDay=ts=>new Date(ts).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'});
@@ -978,7 +1067,7 @@ $('rClaim').onclick=()=>{if(!RW)return;RW.claimReward(st.rw);save();renderAch();
 
 /* ---------- Reiter ---------- */
 function tab(n){for(const k of['ueben','heft','woerter']){$('v-'+k).hidden=k!==n;$('t-'+k).setAttribute('aria-selected',k===n)}
-  if(n!=='woerter')parentOpen=false;                                 // beim Verlassen wieder schützen
+  if(n!=='woerter'){parentOpen=false;autoBackup()}                                 // beim Verlassen wieder schützen
   if(n==='woerter'){refreshList();showParent()}
   if(n==='heft')renderHeft();
   kbdShow()}
@@ -1012,7 +1101,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   setInterval(()=>{if(document.visibilityState==='visible')check()},CHECK_MS);
 }
 
-renderVoices();refreshList();renderPractice();checkImportLink();
+renderVoices();refreshList();renderPractice();checkImportLink();auto.init();
 addEventListener('hashchange',checkImportLink);   // Link geöffnet, während die App schon offen ist
 
 /* ---------- Offline, Updates & Speicher ---------- */
