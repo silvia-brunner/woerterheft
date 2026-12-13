@@ -44,17 +44,47 @@
   ok('Wort nicht mehr sicher → bleibt in der Sammlung', R.onAnswer(rw, { w: 'Fahrrad', now: 3, mature: false }).length === 0 && rw.coll.Fahrrad === 1);
   ok('Prioritätswort geschafft → Stempel', kinds(R.onAnswer(rw, { w: 'Strasse', now: 4, mature: false, prioDone: true })).join() === 'prio');
 
-  // Muster: «besser» und Abzeichen
+  // Sterne
+  const S = (a, b, n) => ({ a, b, n, err: 0 });
+  ok('Sterne: nie geübt 0, geübt 1', R.level(undefined, rate) === 0 && R.level(S(0, 3, 3), rate) === 1);
+  ok('Sterne: zwei erst ab 4 Versuchen', R.level(S(3, 0, 3), rate) === 1 && R.level(S(4, 0, 4), rate) === 2);
+  ok('Sterne: drei ab 6 Versuchen, meistens richtig', R.level(S(6, 0, 6), rate) === 3 && R.level(S(5, 2, 9), rate) === 2);
+  const end = (rw, now, stats, round) => R.onRoundEnd(rw, { now, stats, rate, label, round });
   rw = R.init({});
-  const bad = { a: 1, b: 4, n: 5, err: 4 };                 // Fehlerquote ~0.6
-  R.onRoundEnd(rw, { now: mon, stats: { 'dehnungs-h': bad }, rate, label });
-  ok('schlechte Quote wird gemerkt', rw.worst['dehnungs-h'] > 0.5);
-  const good = { a: 9, b: 0.4, n: 14, err: 4 };              // ~0.08
-  const e = R.onRoundEnd(rw, { now: mon + DAY, stats: { 'dehnungs-h': good }, rate, label });
-  ok('deutlich besser → «Besser!» und Abzeichen', kinds(e).join() === 'day,better,badge' && e[1].d === 'L:dehnungs-h', e);
-  ok('Abzeichen nur einmal', R.onRoundEnd(rw, { now: mon + 2 * DAY, stats: { 'dehnungs-h': good }, rate, label }).filter(s => s.k === 'badge').length === 0);
-  ok('zu wenige Versuche → kein Abzeichen', R.onRoundEnd(R.init({}), { now: mon, stats: { ie: { a: 5, b: 0, n: 5, err: 0 } }, rate, label }).every(s => s.k !== 'badge'));
-  ok('«andere Stellen» gibt kein Abzeichen', R.onRoundEnd(R.init({}), { now: mon, stats: { other: { a: 20, b: 0, n: 20, err: 0 } }, rate, label }).every(s => s.k !== 'badge'));
+  let e = end(rw, mon, { ie: S(1, 2, 3) }, { ie: { ok: 1, bad: 2 } });
+  ok('Tagesstempel zeigt das geübte Muster', kinds(e).join() === 'day' && e[0].m === 'ie' && e[0].n === 1 && e[0].d === 'L:ie', e);
+  e = end(rw, mon + 1, { ie: S(4, 1, 6) }, { ie: { ok: 4, bad: 0 } });
+  ok('mehr Sterne → Stempel mit Sternen', kinds(e).join() === 'star' && e[0].n === 2, e);
+  e = end(rw, mon + 2, { ie: S(1, 5, 12) }, { ie: { ok: 0, bad: 4 } });
+  ok('Rückschritt: kein Stern wird weggenommen', e.length === 0 && rw.stars.ie === 2);
+  ok('nur Muster aus dieser Runde zählen', end(rw, mon + 3, { ie: S(9, 0, 20) }, {}).length === 0 && rw.stars.ie === 2);
+  ok('direkt zu drei Sternen gibt einen Stempel', kinds(end(R.init({ days: [R.dayKey(mon)] }), mon, { ie: S(7, 0, 7) }, { ie: { ok: 7, bad: 0 } })).join() === 'star');
+
+  // Muster des Tages
+  const pick = (round, stamps = []) => end(R.init({ stamps }), mon, Object.fromEntries(Object.keys(round).map(t => [t, S(1, 1, 2)])), round)[0].m;
+  ok('bestes Muster der Runde', pick({ ie: { ok: 1, bad: 1 }, 'ae-e': { ok: 2, bad: 0 } }) === 'ae-e');
+  ok('Gleichstand: nicht dasselbe wie letztes Mal', pick({ ie: { ok: 3, bad: 0 }, 'ae-e': { ok: 1, bad: 0 } }, [{ k: 'day', m: 'ie', n: 1, at: 1 }]) === 'ae-e');
+  ok('«andere Stellen» wird nie gezeigt', pick({ other: { ok: 5, bad: 0 }, ie: { ok: 0, bad: 1 } }) === 'ie');
+  ok('ohne Muster: einfacher Stempel', pick({}) === undefined);
+  e = end(R.init({}), mon, { ie: S(6, 0, 6), 'ae-e': S(1, 1, 2) }, { ie: { ok: 2, bad: 0 }, 'ae-e': { ok: 1, bad: 1 } });
+  ok('Tagesstempel doppelt den neuen Stern nicht', kinds(e).join() === 'day,star' && e[0].m === 'ae-e' && e[1].m === 'ie', e);
+
+  // Krone
+  rw = R.init({ stars: { ie: 3 } });
+  const safe = { ie: S(9, 0.4, 14) }, ro = { ie: { ok: 1, bad: 0 } }, crowns = a => a.filter(s => s.k === 'badge').length;
+  ok('sicher an einem Tag: noch keine Krone', crowns(end(rw, mon, safe, ro)) === 0 && crowns(end(rw, mon + 9, safe, ro)) === 0);
+  ok('am zweiten Tag auch nicht', crowns(end(rw, mon + DAY, safe, ro)) === 0);
+  e = end(rw, mon + 4 * DAY, safe, ro);
+  ok('am dritten Tag (mit Lücke) die Krone', crowns(e) === 1 && e.find(s => s.k === 'badge').m === 'ie' && !!rw.badges.ie, e);
+  ok('Krone nur einmal', crowns(end(rw, mon + 5 * DAY, safe, ro)) === 0);
+
+  // Umstieg von früheren Versionen
+  rw = R.init({ badges: { 'ck-tz': 5 }, better: { ie: 4 }, stamps: [{ k: 'badge', t: 'Profi!', d: 'ck und tz', at: 5 }] }, { ie: S(4, 1, 6), 'ae-e': S(0, 2, 2), other: S(9, 0, 9) }, rate);
+  ok('Umstieg: Sterne ohne neue Stempel', rw.stars.ie === 2 && rw.stars['ae-e'] === 1 && !rw.stars.other && rw.stamps.length === 1, rw.stars);
+  ok('Umstieg: Abzeichen wird zur Krone', rw.stars['ck-tz'] === 3 && rw.badges['ck-tz'] === 5);
+  ok('Umstieg nur einmal', R.init({ stars: {} }, { ie: S(9, 0, 9) }, rate).stars.ie === undefined);
+  const again = R.init(JSON.parse(JSON.stringify(end(rw = R.init({}), mon, { ie: S(1, 0, 1) }, ro) && rw)));
+  ok('Muster und Sterne überstehen Speichern', again.stamps[0].m === 'ie' && again.stamps[0].n === 1 && again.stars.ie === 1, again.stamps);
 
   // Belohnung der Eltern
   rw = R.init({ reward: { n: 3, text: 'Glace' } });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mein Wörterheft</title>
-<meta name="description" content="Wörter hören, schreiben und vergleichen – ein Übungsheft für Diktatwörter.">
+<meta name="description" content="Hören, schreiben, sicher werden – ein Übungsheft für Diktatwörter.">
 <meta name="theme-color" content="#1f4fb8">
 <meta name="app-version" content="__VERSION__" data-date="__BUILD_DATE__">
 <link rel="manifest" href="manifest.webmanifest">
@@ -169,7 +169,10 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 @media(max-width:420px){.tabs button{padding:10px 12px;font-size:15px}}
 .h3{font:600 18px/1.2 Fredoka,system-ui,sans-serif;margin:18px 0 6px}
 .rform input[type=number]{max-width:120px}
-.stamps{display:flex;flex-wrap:wrap;gap:14px 12px;padding:6px 2px}
+.stamps{display:flex;flex-wrap:wrap;gap:14px 10px;padding:6px 2px}
+.st{width:114px;margin:0;text-align:center;font-size:13px;line-height:1.25}.st.wide{width:134px}.st svg{display:block;margin:0 auto 4px;transform:rotate(var(--rot))}
+.st .stamp{margin:7px auto}.st b,.st small{display:block;overflow-wrap:anywhere}.st small{font-size:12px;color:var(--muted)}.st.fresh svg{animation:stampIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.st.fresh:nth-child(2) svg{animation-delay:.25s}.st.fresh:nth-child(n+3) svg{animation-delay:.5s}
 .stamps.center{justify-content:center}
 .stamp{width:92px;height:92px;border-radius:50%;border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--ink);color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(var(--rot));padding:6px;opacity:.92}
@@ -187,20 +190,16 @@ details.how{margin:0 0 10px}details.how p{margin:6px 0}
 .wk span.on{background:var(--good);border-color:var(--good)}
 .wk i{font-style:normal;font-size:12px;color:var(--muted);font-weight:700}.wk span.on i{color:#fff}
 .endweek{max-width:420px;margin:14px auto 12px;text-align:left}
-.badges{display:flex;flex-wrap:wrap;gap:10px}
-.badge{border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--mark) 35%,transparent);border:2px solid #d9a514;display:flex;flex-direction:column}
-.badge span{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-ul.way{margin:0;padding-left:20px}
 .bar.rb{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar.rb i{display:block;height:100%;background:var(--good)}
 [hidden]{display:none!important}
 @media(max-width:600px){.page{padding:18px 14px 22px 40px}.sec{padding-top:0;padding-bottom:0}.big{width:84px;height:84px}.stats b{font-size:24px}}
-@media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}.stamp.fresh{animation:none}}
+@media(prefers-reduced-motion:reduce){.big{transition:none}.caret{animation:none}.stamp.fresh,.st.fresh svg{animation:none}}
 </style>
 </head>
 <body>
 <header><div class="hin">
   <h1>Mein Wörterheft</h1>
-  <p class="sub">Hören, schreiben, vergleichen. Schwierige Wörter kommen öfter dran.</p>
+  <p class="sub">Hören, schreiben, sicher werden. Schwierige Wörter kommen öfter dran.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-ueben" aria-selected="true">Üben</button>
     <button role="tab" id="t-heft" aria-selected="false">Mein Heft</button>
@@ -224,7 +223,7 @@ ul.way{margin:0;padding-left:20px}
   <div class="page"><h2>Mein Wochenziel</h2><div id="week"></div></div>
   <div class="page" id="rewardBox" hidden></div>
   <div class="page"><h2>Meine Stempel</h2><div class="stamps" id="stampGrid"></div></div>
-  <div class="page"><h2>Abzeichen</h2><div id="badges"></div></div>
+  <div class="page"><h2>Meine Rechtschreibmuster</h2><div id="badges"></div></div>
   <div class="page"><h2>Meine Sammlung</h2><p id="collInfo" style="margin-top:0"></p><div class="chips" id="collChips"></div></div>
 </section>
 
@@ -346,6 +345,7 @@ ul.way{margin:0;padding-left:20px}
 <script src="rules.js"></script>
 <script src="fsrs.js"></script>
 <script src="rewards.js"></script>
+<script src="stamps.js"></script>
 <script src="speech.js"></script>
 <script src="backup.js"></script>
 <script>
@@ -415,7 +415,7 @@ function load(){
 let st=load();
 let bkDirty=false;                                                  // geändert seit der letzten automatischen Sicherung
 /* Belohnungen (rewards.js). Verdientes bleibt: Was schon in der Sammlung ist, sitzt auch nach der Drei-Tage-Regel (fsrs.js) */
-function initRewards(){if(!RW)return;st.rw=RW.init(st.rw);
+function initRewards(){if(!RW)return;st.rw=RW.init(st.rw,st.stats,window.Analyse?.Stats.rate);
   for(const[w,p]of Object.entries(st.prog))if(F)F.initRun(p,!!st.rw.coll[w])}
 initRewards();
 function save(){bkDirty=true;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -744,7 +744,8 @@ function act(){
       // Bewertung für den Wiederholungsplan: falsch / richtig mit Mühe (langsam oder oft angehört) / richtig
       if(F){const g=!ok?F.AGAIN:(ses.slow||ses.listens>=2)?F.HARD:F.GOOD;Object.assign(p,F.review(p.s?p:null,g,now));F.countDay(p,ok,dayOf(now))}
       p.last=now;st.ema=0.9*(st.ema??0.8)+0.1*(ok?1:0);
-      if(A)A.Stats.record(st.stats,A.analyse(v,it.w,tagsFor(it.w)),v,it.w);
+      if(A){const a=A.analyse(v,it.w,tagsFor(it.w)),tg=ses.tags=ses.tags||{};A.Stats.record(st.stats,a,v,it.w);
+        for(const[ts,k]of[[a.ok,'ok'],[a.errors,'bad']])for(const t of ts)(tg[t]=tg[t]||{ok:0,bad:0})[k]++}
       const prioDone=prioResult(it.w,ok,now);
       if(RW){const e=RW.onAnswer(st.rw,{w:it.w,now,mature:!!F&&F.isMature(p),prioDone});ses.earned=(ses.earned||[]).concat(e);ses.newEarn=e}
       save()}
@@ -767,7 +768,7 @@ function prioResult(w,ok,now){const x=prioOf(w);if(!x||!isNow(x))return;
   if(x.streak>=PRIO_DAYS){x.done=now;return true}}
 function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.caret=0;ses.listens=0;ses.slow=false;ses.newEarn=null;
   if(ses.pos>=ses.q.length){
-    if(RW){ses.earned=(ses.earned||[]).concat(RW.onRoundEnd(st.rw,{now:Date.now(),stats:A?st.stats:{},rate:A?A.Stats.rate:()=>1,label:tagLabel}));save()}
+    if(RW){ses.earned=(ses.earned||[]).concat(RW.onRoundEnd(st.rw,{now:Date.now(),stats:A?st.stats:{},rate:A?A.Stats.rate:()=>1,label:tagLabel,round:ses.tags||{}}));save()}
     ses.phase='end';dropRound();renderPractice();refreshList();autoBackup();keepData();return}
   ses.phase='ask';renderPractice();speakCur()}
 
@@ -1016,9 +1017,16 @@ $('holdB').addEventListener('contextmenu',e=>e.preventDefault());
 $('guardC').onchange=e=>{st.guard=e.target.checked;save()};
 
 /* ---------- Mein Heft: Stempel, Abzeichen, Sammlung, Wochenziel ---------- */
-const STAMP_INK={day:'#1f4fb8',word:'#18764a',prio:'#c22c38',week:'#7a3db8',better:'#c26a12',badge:'#b8860b'};
-function stampHtml(s,fresh){const rot=Math.round((s.at/997)%11)-5;
-  return`<div class="stamp${fresh?' fresh':''}${s.t.length>8?' long':''}" style="--rot:${rot}deg;--ink:${STAMP_INK[s.k]||'#1f4fb8'}"><b>${esc(s.t)}</b>${s.d?`<span>${esc(s.d)}</span>`:''}<small>${new Date(s.at).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</small></div>`}
+const SP=window.Stamps,STAMP_INK={day:'#1f4fb8',word:'#18764a',prio:'#c22c38',week:'#7a3db8',better:'#c26a12',badge:'#b8860b'};
+/* Das Muster eines Stempels. Früher stand nur die Bezeichnung dabei («Besser!», «Profi!»), darum notfalls danach suchen. */
+const stampTag=s=>s.m||(s.k==='better'||s.k==='badge'?Object.keys(TAGINFO).find(t=>TAGINFO[t].label===s.d):'');
+function stampHtml(s,fresh){const rot=Math.round((s.at/997)%11)-5,day=new Date(s.at).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'}),m=stampTag(s);
+  const crown=s.k==='badge',svg=!SP?'':m?SP.pattern(m,s.k==='better'?2:s.n,crown,tagLabel(m)):(s.k==='word'||s.k==='prio')&&s.d?SP.word(s.d,s.k==='prio'):s.k==='week'?SP.week(s.d):'';
+  const head=svg?(m?tagLabel(m):s.k==='week'?'Wochenziel':s.k==='prio'?'Geschafft':'Sitzt'):'';
+  const extra=!svg?'':crown?'Krone!':s.k==='star'?'Neuer Stern!':'';
+  return`<figure class="st${fresh?' fresh':''}${svg&&!m&&s.k!=='week'?' wide':''}" style="--rot:${rot}deg">${svg
+    ||`<div class="stamp${fresh?' fresh':''}${s.t.length>8?' long':''}" style="--ink:${STAMP_INK[s.k]||'#1f4fb8'}"><b>${esc(s.t)}</b>${s.d?`<span>${esc(s.d)}</span>`:''}</div>`}<figcaption>${
+    extra?`<b class="okc">${extra}</b>`:''}${head?`<b>${esc(head)}</b>`:''}<small>${day}</small></figcaption></figure>`}
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 function weekHtml(){if(!RW)return'';const w=RW.weekProgress(st.rw,Date.now());
   return`<div class="wk">${w.days.map((d,i)=>`<span class="${d?'on':''}" aria-label="${WD[i]}${d?' geübt':''}">${d?'✓':''}<i>${WD[i]}</i></span>`).join('')}</div>
@@ -1036,11 +1044,11 @@ function renderHeft(){if(!RW)return;
   const ss=[...st.rw.stamps].reverse();
   $('stampGrid').innerHTML=ss.length?ss.slice(0,60).map(s=>stampHtml(s)).join('')+(ss.length>60?`<p class="small">… und ${ss.length-60} weitere.</p>`:'')
     :'<p class="small">Noch keine Stempel. Den ersten gibt es nach deiner ersten Runde!</p>';
-  const got=Object.entries(st.rw.badges).sort((a,b)=>b[1]-a[1]);
-  const way=Object.entries(st.stats).filter(([t,s])=>t!=='other'&&!st.rw.badges[t]&&s.n>0).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
-  $('badges').innerHTML=(got.length?`<div class="badges">${got.map(([t])=>`<div class="badge"><b>${esc(tagLabel(t))}</b><span>Profi</span></div>`).join('')}</div>`
-      :'<p class="small" style="margin-top:0">Ein Abzeichen gibt es, wenn ein Rechtschreibmuster richtig gut sitzt – nicht nach einer guten Runde, sondern wenn es über längere Zeit klappt.</p>')+
-    (way.length?`<p class="small" style="margin:12px 0 4px">Auf dem Weg zu:</p><ul class="way">${way.map(([t,s])=>`<li>${esc(tagLabel(t))} <span class="small">${s.n<RW.BADGE_N?`noch ${RW.BADGE_N-s.n} Versuche`:'weiter üben, bald geschafft'}</span></li>`).join('')}</ul>`:'');
+  const pats=Object.entries(st.rw.stars).filter(([t,n])=>n&&TAGINFO[t]).sort(([a,x],[b,y])=>!!st.rw.badges[b]-!!st.rw.badges[a]||y-x||tagLabel(a).localeCompare(tagLabel(b),'de'));
+  $('badges').innerHTML=`<p class="small" style="margin-top:0"><b>1 Stern:</b> geübt · <b>2 Sterne:</b> oft richtig · <b>3 Sterne:</b> meistens richtig · <b>Krone:</b> sitzt, an ${RW.CROWN_DAYS} verschiedenen Tagen gezeigt. Sterne und Kronen bleiben für immer.</p>`+
+    (pats.length&&SP?`<div class="stamps">${pats.map(([t,n])=>{const c=!!st.rw.badges[t],d=st.rw.sure[t]?.length||0;
+      return`<figure class="st" style="--rot:0deg">${SP.pattern(t,n,c,tagLabel(t))}<figcaption><b>${esc(tagLabel(t))}</b>${!c&&d?`<small>Krone: ${d} von ${RW.CROWN_DAYS} Tagen</small>`:''}</figcaption></figure>`}).join('')}</div>`
+      :'<p class="small">Hier erscheint nach deiner ersten Runde jedes Muster, das du geübt hast.</p>');
   const coll=Object.entries(st.rw.coll).sort((a,b)=>b[1]-a[1]);
   $('collInfo').innerHTML=coll.length?`<b>${coll.length}</b> ${coll.length===1?'Wort sitzt':'Wörter sitzen'} – so viele hast du schon richtig gut im Kopf.`:'Hier sammeln sich die Wörter, die richtig gut sitzen. Dafür musst du ein Wort an mindestens drei verschiedenen Tagen auf Anhieb richtig schreiben.';
   $('collChips').innerHTML=coll.map(([w])=>`<span class="chip">${esc(w)}</span>`).join('')}
@@ -1051,11 +1059,11 @@ let achNew=[];
 function findNewAch(){if(RW)achNew=st.rw.stamps.filter(s=>s.at>st.rw.seenParent)}
 function markAchSeen(){if(!RW)return;st.rw.seenParent=Date.now();save()}
 function renderAch(){if(!RW){$('newAch').innerHTML='';return}
-  const badgesNew=achNew.filter(s=>s.k==='badge'||s.k==='better'),words=achNew.filter(s=>s.k==='word').map(s=>s.d);
+  const badgesNew=achNew.filter(s=>['badge','star','better'].includes(s.k)),words=achNew.filter(s=>s.k==='word').map(s=>s.d);
   $('newAch').innerHTML=achNew.length?`<p style="margin-top:0">Neu seit dem letzten Besuch: <b>${achNew.length} Stempel</b>.${
-      badgesNew.length?` Besonders: ${badgesNew.map(s=>`${esc(s.t.replace('!',''))} bei «${esc(s.d)}»`).join(', ')}.`:''}${words.length?` Neu sicher: ${words.slice(0,8).map(esc).join(', ')}${words.length>8?' …':''}.`:''}</p>
+      badgesNew.length?` Besonders: ${badgesNew.map(s=>`${s.k==='badge'?'Krone':s.k==='star'?`${s.n} Sterne`:'besser'} bei «${esc(s.d)}»`).join(', ')}.`:''}${words.length?` Neu sicher: ${words.slice(0,8).map(esc).join(', ')}${words.length>8?' …':''}.`:''}</p>
       <div class="stamps">${achNew.slice(-12).reverse().map(s=>stampHtml(s)).join('')}</div><p class="small">Ein Wort der Anerkennung wirkt oft mehr als jede Belohnung.</p>`
-    :`<p class="small" style="margin-top:0">Seit dem letzten Besuch nichts Neues. Insgesamt ${st.rw.stamps.length} Stempel, ${Object.keys(st.rw.badges).length} Abzeichen, ${Object.keys(st.rw.coll).length} Wörter in der Sammlung.</p>`;
+    :`<p class="small" style="margin-top:0">Seit dem letzten Besuch nichts Neues. Insgesamt ${st.rw.stamps.length} Stempel, ${Object.keys(st.rw.badges).length} ${Object.keys(st.rw.badges).length===1?'Krone':'Kronen'}, ${Object.keys(st.rw.coll).length} Wörter in der Sammlung.</p>`;
   const left=RW.rewardProgress(st.rw),ns=st.rw.stamps.length;
   $('n-ach').textContent=[achNew.length?`${achNew.length} ${achNew.length===1?'neuer':'neue'} Stempel`:`${ns} Stempel`,left?(left.reached?'Belohnung erreicht':`noch ${left.left} bis zur Belohnung`):''].filter(Boolean).join(' · ');
   const r=st.rw.reward;$('rN').value=r.n||'';$('rT').value=r.text;

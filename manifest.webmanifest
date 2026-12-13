@@ -1,7 +1,7 @@
 {
   "name": "Mein Wörterheft",
   "short_name": "Wörterheft",
-  "description": "Wörter hören, schreiben und vergleichen – ein Übungsheft für Diktatwörter.",
+  "description": "Hören, schreiben, sicher werden – ein Übungsheft für Diktatwörter.",
   "lang": "de-CH",
   "id": "./",
   "start_url": "./",
