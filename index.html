@@ -667,7 +667,7 @@ function renderPractice(){
   P.innerHTML=`${dotsHtml()}<p class="left">${roundText()}</p>
   <div class="listen"><button class="big" id="play" aria-label="Wort anhören">${SPK}</button>
     <button class="slow" id="slow" aria-label="Langsam anhören" title="Langsam anhören">${TURTLE}</button>
-    <p class="hint${cur().retry?'':' opt'}">${cur().retry?'Dieses Wort kommt nochmals.':'Tippe, so oft du willst.'}</p></div>
+    <p class="hint${cur().retry?'':' opt'}">${cur().retry?'Dieses Wort kommt nochmals.':'Tippe so oft du willst.'}</p></div>
   ${own?fb:''}${write}
   <div class="row"${own&&ses.phase!=='done'?' hidden':''}><button class="btn pri" id="act">${ses.phase==='done'?'Weiter':'Prüfen'}</button></div>
   ${own?'':fb}`;
