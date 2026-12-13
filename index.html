@@ -111,10 +111,10 @@ body:has(.upd:not([hidden])) main{padding-bottom:120px}
 .caret{display:inline-block;width:3px;height:1.05em;background:var(--ink);vertical-align:-.17em;margin:0 -1.5px;animation:blink 1s steps(1) infinite}
 .typed.ro .caret{display:none}.typed.empty .caret{margin:0 5px 0 0}
 @keyframes blink{50%{opacity:0}}
-#kbd{--kh:clamp(46px,7.2vh,62px);position:fixed;left:0;right:0;bottom:0;z-index:9;background:light-dark(#d3dbea,#1c2650);padding:7px 3px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -12px rgba(10,30,80,.5);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#kbd{--kh:clamp(46px,7.2vh,62px);position:fixed;left:0;right:0;bottom:0;z-index:9;background:light-dark(#d3dbea,#1c2650);padding:7px 3px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -12px rgba(10,30,80,.5);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .kr{display:flex;gap:5px;max-width:640px;margin:0 auto 7px}.kr:last-child{margin-bottom:0}
 .k{flex:1 1 0;min-width:0;height:var(--kh);padding:0;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font:500 clamp(22px,calc(var(--kh)*.45),27px)/1 "Atkinson Hyperlegible",system-ui,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.k:active,.k.down{background:var(--mark);color:#1b1400}
+.k.down,.k.fn.down{background:var(--mark);color:#1b1400}
 .k.fn{flex:1.55 1 0;background:light-dark(#b5c0d6,#34427a);font-size:20px}
 .k.fn svg{width:24px;height:24px;vertical-align:middle}
 .k[aria-pressed=true]{background:var(--cover);color:#fff}
@@ -535,10 +535,14 @@ const ROWS=['qwertzuiopü','asdfghjklöä','yxcvbnm'];
 const kb={shift:false,lock:false,lastShift:0};
 const kbdOn=()=>st.kbd==='own'||(st.kbd!=='system'&&matchMedia('(pointer: coarse)').matches);
 const kbdActive=()=>kbdOn()&&ses&&(ses.phase==='ask'||ses.phase==='fix')&&!$('v-ueben').hidden;
+/* Die Tasten werden nur einmal gebaut. Danach ändert sich nur die Beschriftung, damit kein Finger seine Taste verliert. */
 function kbdBuild(){
-  const up=kb.shift||kb.lock;
+  const up=kb.shift||kb.lock,K=$('kbd');
+  if(K.firstChild){
+    K.querySelectorAll('.k:not(.fn):not(.go)').forEach(b=>{const c=up?b.dataset.k.toUpperCase():b.dataset.k;b.textContent=c;b.setAttribute('aria-label',c)});
+    const s=K.querySelector('[data-k=shift]');s.classList.toggle('lock',kb.lock);s.setAttribute('aria-pressed',up);return}
   const key=c=>`<button class="k" data-k="${c}" aria-label="${up?c.toUpperCase():c}">${up?c.toUpperCase():c}</button>`;
-  $('kbd').innerHTML=
+  K.innerHTML=
     `<div class="kr">${[...ROWS[0]].map(key).join('')}</div>`+
     `<div class="kr">${[...ROWS[1]].map(key).join('')}</div>`+
     `<div class="kr"><button class="k fn${kb.lock?' lock':''}" data-k="shift" aria-label="Grossbuchstabe" aria-pressed="${up}">${SHF}</button>${[...ROWS[2]].map(key).join('')}<button class="k fn" data-k="back" aria-label="Löschen">${BKS}</button></div>`+
@@ -574,7 +578,33 @@ function kbdPress(k){
   else if(k==='right')ses.caret++;
   else{typeAt((kb.shift||kb.lock)?k.toUpperCase():k);if(kb.shift&&!kb.lock){kb.shift=false;kbdBuild()}}
   typedRender();navigator.vibrate?.(8)}
-$('kbd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)kbdPress(b.dataset.k)});
+/* Jede Taste zählt schon beim Berühren, jeder Finger für sich. Ein Klick käme erst beim Loslassen und fällt aus, wenn
+   die nächste Taste vorher berührt wird. Nur «Prüfen» wartet aufs Loslassen, damit niemand aus Versehen abgibt. */
+const fingers=new Map();let mouseTap=false;
+function keyAt(e){const b=e.target.closest?.('[data-k]');if(b)return b;
+  let best=null,min=16;                                             // in der Lücke: die nächste Taste, höchstens 16 px entfernt
+  $('kbd').querySelectorAll('[data-k]').forEach(k=>{const q=k.getBoundingClientRect();
+    const d=Math.hypot(Math.max(q.left-e.clientX,e.clientX-q.right,0),Math.max(q.top-e.clientY,e.clientY-q.bottom,0));if(d<min){min=d;best=k}});
+  return best}
+$('kbd').addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  if(e.pointerType!=='touch')mouseTap=true;
+  const b=keyAt(e);if(!b)return;
+  b.classList.add('down');fingers.set(e.pointerId,{b,at:Date.now()});
+  if(b.dataset.k!=='enter')kbdPress(b.dataset.k)});
+function fingerUp(e){const f=fingers.get(e.pointerId);
+  if(e.pointerType!=='touch')setTimeout(()=>{mouseTap=false},50);
+  if(!f)return;
+  fingers.delete(e.pointerId);
+  setTimeout(()=>{if(![...fingers.values()].some(x=>x.b===f.b))f.b.classList.remove('down')},Math.max(0,90-(Date.now()-f.at)));
+  if(f.b.dataset.k!=='enter'||e.type!=='pointerup')return;
+  const q=f.b.getBoundingClientRect();
+  if(e.clientX>q.left-20&&e.clientX<q.right+20&&e.clientY>q.top-20&&e.clientY<q.bottom+20)kbdPress('enter')}
+addEventListener('pointerup',fingerUp);addEventListener('pointercancel',fingerUp);
+// Kein Klick, kein Zoom und kein Scrollen nach dem Berühren – der Klick könnte sonst auf «Weiter» landen
+$('kbd').addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+// Klicks ohne Berührung: Vorlesehilfe, angeschlossene Tastatur
+$('kbd').addEventListener('click',e=>{if(mouseTap)return;const b=e.target.closest('[data-k]');if(b)kbdPress(b.dataset.k)});
 // Angeschlossene Tastatur (Computer, Tablet mit Tastatur) auch im Modus «eigene Tastatur»
 document.addEventListener('keydown',e=>{
   if(!kbdOn()||!ses||$('v-ueben').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
