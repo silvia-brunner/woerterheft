@@ -30,6 +30,7 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 | `fsrs.js` | Wiederholungsplan nach FSRS-4.5 (Standardparameter, Ziel 90 %, max. 90 Tage, «sitzt» ab S ≥ 21 Tage **und** an 3 verschiedenen Tagen in Folge auf Anhieb richtig) |
 | `rewards.js` | Stempel, Abzeichen, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
 | `speech.js` | Sprachausgabe: erkennt verschluckte Ansagen, versucht es neu und meldet, wenn es stumm bleibt |
+| `backup.js` | Sicherung als Datei: Inhalt prüfen, nach jeder Runde in einen gewählten Ordner schreiben, alte Dateien löschen |
 | `sw.js` | Service Worker: Seite und `*.json` zuerst aus dem Netz (4 s), sonst Cache; Rest aus dem Cache; Update wartet auf `SKIP_WAITING` |
 | `words/de-ch.txt` | **Quelle** der eingebauten Wortliste (671 Wörter): `Wort \| Stufe \| Muster \| Satz`, jedes Wort braucht einen Satz |
 | `words/de-ch.json` | Daraus erzeugt (`python3 tools/build_words.py`), **nie von Hand bearbeiten** |
@@ -57,7 +58,7 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 - `woerterheft-runde` ist die laufende Runde (`ses`), nach jedem Schritt gespeichert. Nur auf diesem Gerät, nicht in der Sicherung.
 - `woerterheft-v1` (altes Format) wird beim Laden übernommen (`fromV1`) und bleibt als Rückfall liegen.
 - Alter Zähler `lvl` → FSRS über `F.fromLevel` (in `cleanProg`).
-- Die Sicherung (Elternbereich → Einstellungen) enthält alles ausser den gerätebezogenen Werten und liest auch v1.
+- Die Sicherung (Elternbereich → Sicherung) enthält alles ausser den gerätebezogenen Werten, dazu `at` (Zeitpunkt), und liest auch v1. Der gewählte Ordner liegt in IndexedDB (`woerterheft`/`kv`), der Zeitpunkt der letzten Sicherung in `woerterheft-sicherung`. Den Zugriff auf den Ordner bestätigt man höchstens einmal pro Start, bei «Los geht’s».
 - **Nichts Verdientes wegnehmen:** «Fortschritt zurücksetzen» löscht `prog`, `stats` und die Prio-Zähler, behält aber `prio` und `rw`.
 - Bis #25 gab es zwei Listen (`own` und `prio`, dazu `mode`). `takeOwn` legt `own` beim Laden und aus alten Sicherungen in den Vorrat.
 
@@ -74,7 +75,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 
 ## Testen
 
-- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 160/160 grün (37 Analyse, 53 Regeln, 31 FSRS, 26 Belohnungen, 13 Sprachausgabe).
+- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 190/190 grün (37 Analyse, 53 Regeln, 31 FSRS, 26 Belohnungen, 13 Sprachausgabe, 30 Sicherung).
 - **Lokaler Server:** Das Vorschau-Werkzeug (`preview_start` mit `.claude/launch.json`) sucht seit der Umbenennung noch im alten Ordner `diktator`. Darum diesen Server starten:
   ```bash
   cd /Users/silvia/checkouts/woerterheft && python3 -m http.server 8002
@@ -91,7 +92,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 ## Stand der Issues
 
 - Erledigt: #2 Fehleranalyse, #3 FSRS, #4 Liste in der Übung, #5 Prioritätswörter und Elternbereich, #6 Updates, #7 Belohnungen, #9 eigene Tastatur.
-- Seither erledigt: #1 und #18–#33 (siehe GitHub). Dazu #25 eine Wortliste und #36 einklappbarer Elternbereich.
+- Seither erledigt: #1 und #18–#33 (siehe GitHub). Dazu #25 eine Wortliste, #36 einklappbarer Elternbereich und #38 Sicherung als Datei.
 
 ## Noch nicht geprüft / bekannte Grenzen
 

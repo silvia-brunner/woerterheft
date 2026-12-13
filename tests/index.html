@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>Tests – Mein Wörterheft</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;margin:24px}li.ok{color:#18764a}li.no{color:#c22c38;font-weight:700}</style></head>
 <body>
-<h1>Tests: Fehleranalyse, Regeln, Wiederholungsplan, Belohnungen, Sprachausgabe</h1>
+<h1>Tests: Fehleranalyse, Regeln, Wiederholungsplan, Belohnungen, Sprachausgabe, Sicherung</h1>
 <p id="sum"></p><ul id="out"></ul>
 <script src="../analyse.js"></script>
 <script src="analyse.test.js"></script>
@@ -15,10 +15,14 @@
 <script src="rewards.test.js"></script>
 <script src="../speech.js"></script>
 <script src="speech.test.js"></script>
+<script src="../backup.js"></script>
+<script src="backup.test.js"></script>
 <script>
+window.TEST_WAIT.then(() => {
 const r = window.TEST_RESULTS, bad = r.filter(x => !x.ok);
 document.getElementById('sum').textContent = `${r.length - bad.length}/${r.length} Tests bestanden`;
 document.getElementById('out').innerHTML = r.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'} ${x.name}${x.ok ? '' : ' – ' + x.msg}</li>`).join('');
+});
 </script>
 </body>
 </html>

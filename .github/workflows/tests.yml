@@ -21,5 +21,7 @@ jobs:
         run: node tests/rewards.test.js
       - name: Sprachausgabe
         run: node tests/speech.test.js
+      - name: Sicherung
+        run: node tests/backup.test.js
       - name: Wortliste und Build
         run: sh tools/build.sh test
