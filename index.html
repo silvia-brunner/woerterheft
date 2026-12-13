@@ -464,8 +464,9 @@ const speech=synth&&window.Speech?window.Speech.create({synth,isHidden:()=>docum
   onStart:()=>{$('muteBox').hidden=true},
   onSilent:()=>{if(!inRound())return;$('muteBox').hidden=false;$('muteBox').scrollIntoView({block:'nearest'})}}):null;
 /* Wörter, welche die Gerätestimme falsch betont: So werden sie vorgelesen. Geschrieben und geprüft wird das richtige Wort.
-   Akzente (Lávabo) helfen nicht. Ein Doppelkonsonant macht den Vokal davor kurz und betont. */
-const SAY_AS={Lavabo:'Lawwabo'};
+   Akzente (Lávabo) helfen nicht, ein Doppelkonsonant macht den Vokal davor kurz. Massgebend ist die Stimme auf dem Pixel:
+   «Lawwabo» hatte dort ein zu langes zweites a, «Lawabbo» klingt richtig. */
+const SAY_AS={Lavabo:'Lawabbo'};
 const sayAs=t=>String(t||'').replace(/\p{L}+/gu,w=>Object.hasOwn(SAY_AS,w)?SAY_AS[w]:w);
 function say(parts,rate){sayRate=rate||null;speech?.say(parts.map(sayAs))}
 $('muteB').onclick=()=>{saveRound();location.reload()};
