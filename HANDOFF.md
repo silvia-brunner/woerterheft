@@ -51,7 +51,7 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
   stats:{ muster:{a,b,n,err,ex} },                  // analyse.js
   rw:{stamps,coll,badges,better,worst,weeks,days,goal,seenParent,reward},
   level:1|2|3|null, offTags, offWords, per, ema,
-  rate, voice, kbd, guard }                         // die letzten vier: pro Gerät, nicht in der Sicherung
+  rate, voice, kbd, guard, open }                   // diese Zeile: pro Gerät, nicht in der Sicherung; open = offene Abschnitte im Elternbereich
 ```
 
 - `woerterheft-runde` ist die laufende Runde (`ses`), nach jedem Schritt gespeichert. Nur auf diesem Gerät, nicht in der Sicherung.
@@ -91,7 +91,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 ## Stand der Issues
 
 - Erledigt: #2 Fehleranalyse, #3 FSRS, #4 Liste in der Übung, #5 Prioritätswörter und Elternbereich, #6 Updates, #7 Belohnungen, #9 eigene Tastatur.
-- Seither erledigt: #1 und #18–#33 (siehe GitHub). In Arbeit: #25 eine Liste, danach #36 einklappbarer Elternbereich.
+- Seither erledigt: #1 und #18–#33 (siehe GitHub). Dazu #25 eine Wortliste und #36 einklappbarer Elternbereich.
 
 ## Noch nicht geprüft / bekannte Grenzen
 
