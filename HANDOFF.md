@@ -69,7 +69,7 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 3. Neue Wörter, gewichtet: Wörter aus dem Vorrat ×4, schwache Muster bis ×4, Stufe je nach Trefferquote `ema`
 4. Auffüllen mit den unsichersten Wörtern, dann `interleave` (nicht zweimal dasselbe Hauptmuster)
 
-Falsche Wörter kommen am Schluss nochmals, höchstens zweimal (`REPEATS`). Die Zahl der Punkte oben bleibt gleich: halb voll = noch zu verbessern (`ses.fixed`).
+Falsche Wörter kommen am Schluss nochmals, höchstens zweimal (`REPEATS`). Die Zahl der Punkte oben bleibt gleich: halb voll = noch zu verbessern, voll = verbessert (`ses.fixed`). Ist ein Wort auch beim dritten Mal falsch, bleibt der Punkt gelb (`ses.stay`).
 
 Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder ≥ 2× nochmals angehört → Hard, sonst Good.
 
