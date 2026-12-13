@@ -30,7 +30,7 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 | `rewards.js` | Stempel, Abzeichen, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
 | `speech.js` | Sprachausgabe: erkennt verschluckte Ansagen, versucht es neu und meldet, wenn es stumm bleibt |
 | `sw.js` | Service Worker: Seite und `*.json` zuerst aus dem Netz (4 s), sonst Cache; Rest aus dem Cache; Update wartet auf `SKIP_WAITING` |
-| `words/de-ch.txt` | **Quelle** der eingebauten Wortliste (671 Wörter): `Wort \| Stufe \| Muster \| Satz` |
+| `words/de-ch.txt` | **Quelle** der eingebauten Wortliste (671 Wörter): `Wort \| Stufe \| Muster \| Satz`, jedes Wort braucht einen Satz |
 | `words/de-ch.json` | Daraus erzeugt (`python3 tools/build_words.py`), **nie von Hand bearbeiten** |
 | `tools/build_words.py` | Muster-Positionen finden, Liste prüfen, JSON schreiben; `--check` für den Build |
 | `tools/build.sh` | Baut `_site/`, bettet die Scripts in `index.html` ein und setzt die Version (Commit-Hash) in `index.html` und `sw.js` ein |

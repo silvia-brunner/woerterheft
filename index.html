@@ -335,7 +335,7 @@ const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
    level: Klassenstufe 1–3 für die eingebaute Liste · mode: 'mix' (alle) oder 'own' (nur eigene)
    offTags/offWords: ausgeschaltete Muster und Wörter der eingebauten Liste
    Die Daten der Version 1 bleiben unter ihrem alten Schlüssel unangetastet liegen. */
-const fresh=()=>({v:2,own:[],prio:[],prog:{},stats:{},level:null,mode:'mix',offTags:[],offWords:[],per:10,ema:0.8,rate:0.85,voice:'',kbd:'auto',guard:true});
+const fresh=()=>({v:2,own:[],prio:[],prog:{},stats:{},level:null,mode:'mix',offTags:[],offWords:[],per:10,ema:0.8,rate:1,tempo:2,voice:'',kbd:'auto',guard:true});
 /* Prioritätswort der Eltern: {w,s,note,added,streak,okDay,done} – «done» (Zeitpunkt) nach PRIO_DAYS Tagen auf Anhieb richtig */
 const PRIO_DAYS=3;
 const cleanPrio=o=>({w:String(o.w),s:String(o.s||''),note:String(o.note||''),added:+o.added||Date.now(),streak:+o.streak||0,okDay:String(o.okDay||''),done:+o.done||0});
@@ -354,8 +354,12 @@ function fromV1(d){  // Version 1: {words:[{w,s,lvl,ok,bad,last,wrongs}], sample
     if(num(w.ok)+num(w.bad)>0)s.prog[w.w]=cleanProg(w)}
   if(d.stats&&typeof d.stats==='object')s.stats=d.stats;
   for(const k of['rate','voice','kbd'])if(d[k]!=null)s[k]=d[k];
+  if(s.rate===OLD_RATE)s.rate=1;
   return s}
+/* Früher war 0.85 als Tempo voreingestellt. Wer den Regler nie verstellt hat, bekommt einmalig das neue Tempo 1 (#31). */
+const OLD_RATE=0.85;
 function fromV2(d){const s={...fresh(),...d};
+  if(!d.tempo){if(s.rate===OLD_RATE)s.rate=1;s.tempo=2}
   s.own=(Array.isArray(d.own)?d.own:[]).filter(o=>o&&typeof o.w==='string').map(o=>({w:o.w,s:String(o.s||'')}));
   s.prog={};for(const[w,p]of Object.entries(d.prog||{}))if(p&&typeof p==='object')s.prog[w]=cleanProg(p);
   s.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
@@ -465,7 +469,7 @@ function heldText(){const k=held.pos+(held.phase==='done'?1:0),left=held.q.lengt
 function resumeRound(){ses=held;held=null;markHistory();
   if(ses.phase==='done'){next();return}
   renderPractice();
-  if(ses.phase==='ask')speakCur();else say([cur().w],Math.max(0.5,st.rate-0.2))}
+  if(ses.phase==='ask')speakCur();else say([cur().w],copyRate())}
 function startRound(){held=null;fromNew=false;ses.phase='ask';markHistory();renderPractice();speakCur()}
 /* Zurück-Taste: unterbricht die Runde, statt die App zu schliessen. Dafür bekommt die Runde einen eigenen
    Eintrag im Verlauf. Nach der Runde führt «Zurück» auf den Startbildschirm. */
@@ -513,7 +517,9 @@ function interleave(ws){const main=w=>tagsFor(w)[0]?.t||'';const out=[],rest=[..
   while(rest.length){const k=rest.findIndex(w=>!out.length||main(w)!==main(out[out.length-1]));out.push(rest.splice(k<0?0:k,1)[0])}
   return out}
 function cur(){return ses.q[ses.pos]}
-function speakCur(slow){const it=info(cur().w);say([it.w,it.s,it.s?it.w:''],slow?Math.max(0.5,st.rate-0.3):st.rate)}
+/* Lautsprecher: Wort, Satz, Wort. Schildkröte: nur das Wort, halb so schnell – so ist es bei jeder Einstellung deutlich langsamer. */
+const slowRate=()=>Math.max(0.3,st.rate*0.5),copyRate=()=>Math.max(0.4,st.rate*0.75);
+function speakCur(slow){const it=info(cur().w);if(slow)say([it.w],slowRate());else say([it.w,it.s,it.s?it.w:''],st.rate)}
 
 /* ---------- Eigene Tastatur ----------
    Auf Handy und Tablet schlägt die Gerätetastatur oft das richtige Wort vor. Darum zeigt die App
@@ -673,7 +679,7 @@ function act(){
       if(RW){const e=RW.onAnswer(st.rw,{w:it.w,now,mature:!!F&&F.isMature(p),prioDone});ses.earned=(ses.earned||[]).concat(e);ses.newEarn=e}
       save()}
     if(ok){if(c.retry)ses.fixed[c.i]=true;ses.fb='good';ses.phase='done';ses.lastTyped=v;renderPractice()}
-    else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],Math.max(0.5,st.rate-0.2))}
+    else{ses.wrong=v;ses.fb='bad';ses.phase='fix';renderPractice();say([it.w],copyRate())}
   }else if(ses.phase==='fix'){
     if(v===it.w){ses.fb='fixed';ses.phase='done';ses.lastTyped=v;const c=cur(),i=c.retry?c.i:ses.pos,n=c.retry?c.n+1:1;
       if(n<=REPEATS)ses.q.push({w:c.w,retry:true,i,n});else{ses.fixed[i]=true;ses.fb='tomorrow'}   // genug für heute

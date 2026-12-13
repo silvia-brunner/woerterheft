@@ -48,7 +48,6 @@ TAGS = {
     "merkwort":        ("Merkwort",                 "Hier hilft keine Regel. Gut einprägen!"),
 }
 WHOLE = {"homophon", "fremdwort", "merkwort"}
-NEEDS_SENTENCE = {"homophon", "gross-klein"}
 
 
 def spans_all(pattern, w):
@@ -157,9 +156,8 @@ def parse():
                 tags.append({"t": name, "at": spans})
         if not tags:
             errors.append(f"{where}: kein Muster angegeben")
-        names = {t["t"] for t in tags}
-        if names & NEEDS_SENTENCE and not sentence:
-            errors.append(f"{where}: braucht einen Beispielsatz ({', '.join(sorted(names & NEEDS_SENTENCE))})")
+        if not sentence:
+            errors.append(f"{where}: braucht einen Beispielsatz")
         if sentence:
             if not re.search(rf"(?<![\wÄÖÜäöü]){re.escape(word)}(?![\wÄÖÜäöü])", sentence):
                 errors.append(f"{where}: der Satz enthält das Wort nicht genau so")
