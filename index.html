@@ -191,6 +191,12 @@ ul.way{margin:0;padding-left:20px}
 <main>
 <section id="v-ueben">
   <div class="page imp" id="impBox" hidden></div>
+  <div class="page imp" id="muteBox" role="alert" hidden>
+    <h2>Der Ton hängt</h2>
+    <p>Deine Runde ist gespeichert.</p>
+    <div class="row"><button class="btn pri" id="muteAgain">Nochmals anhören</button><button class="btn" id="muteB">App neu laden</button></div>
+    <p class="small" style="margin-bottom:0">Hilft das nicht: Lautstärke prüfen oder die App ganz schliessen und wieder öffnen.</p>
+  </div>
   <div class="page" id="practice"></div>
 </section>
 
@@ -300,6 +306,7 @@ ul.way{margin:0;padding-left:20px}
 <script src="analyse.js"></script>
 <script src="fsrs.js"></script>
 <script src="rewards.js"></script>
+<script src="speech.js"></script>
 <script>
 {
 const KEY='woerterheft-v2', KEY_V1='woerterheft-v1';
@@ -387,8 +394,15 @@ function pool(){
 const synth=window.speechSynthesis||null;let voices=[];
 function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^de/i.test(v.lang));renderVoices()}
 function pickVoice(){return voices.find(v=>v.voiceURI===st.voice)||voices.find(v=>/de.CH/i.test(v.lang))||voices.find(v=>/de.DE/i.test(v.lang))||voices[0]}
-function say(parts,rate){if(!synth)return;synth.cancel();const v=pickVoice();
-  parts.filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'de-DE';if(v)u.voice=v;u.rate=rate||st.rate;synth.speak(u)})}
+/* Verschluckte Ansagen erkennt und wiederholt speech.js; bleibt es in einer Runde stumm, erscheint ein Hinweis */
+let sayRate=null;
+const speech=synth&&window.Speech?window.Speech.create({synth,isHidden:()=>document.hidden,
+  make:t=>{const v=pickVoice(),u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'de-DE';if(v)u.voice=v;u.rate=sayRate||st.rate;return u},
+  onStart:()=>{$('muteBox').hidden=true},
+  onSilent:()=>{if(!inRound())return;$('muteBox').hidden=false;$('muteBox').scrollIntoView({block:'nearest'})}}):null;
+function say(parts,rate){sayRate=rate||null;speech?.say(parts)}
+$('muteB').onclick=()=>{saveRound();location.reload()};
+$('muteAgain').onclick=()=>{if(inRound())speakCur()};
 function renderVoices(){const sel=$('voice');const cur=pickVoice();
   sel.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}"${cur&&v.voiceURI===cur.voiceURI?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option>Standardstimme</option>';
   $('novoice').hidden=voices.length>0}
@@ -406,6 +420,34 @@ const clean=s=>s.trim().replace(/\s+/g,' ');
 
 /* ---------- Übungsrunde ---------- */
 let ses=null;
+/* Die laufende Runde wird nach jedem Schritt gespeichert (nur auf diesem Gerät, nicht in der Sicherung).
+   So geht nichts verloren, wenn die App geschlossen wird. held = unterbrochene Runde, die auf dem
+   Startbildschirm zum Weitermachen angeboten wird. */
+const KEY_ROUND='woerterheft-runde';
+const ACTIVE=['ask','fix','done'];
+const inRound=()=>!!ses&&ACTIVE.includes(ses.phase);
+function saveRound(){try{localStorage.setItem(KEY_ROUND,JSON.stringify(ses))}catch(e){}}
+function dropRound(){held=null;try{localStorage.removeItem(KEY_ROUND)}catch(e){}}
+function loadRound(){try{const r=JSON.parse(localStorage.getItem(KEY_ROUND));
+    return r&&ACTIVE.includes(r.phase)&&Array.isArray(r.q)&&r.q.every(x=>x&&typeof x.w==='string'&&x.w)&&r.q[r.pos]
+      &&Array.isArray(r.res)&&r.res.length===r.first&&r.first>0?r:null}catch(e){return null}}
+let held=loadRound(),fromNew=false;                                  // fromNew: «Neue Runde» gewählt, aber noch nicht gestartet
+function pauseRound(){if(!inRound())return;saveRound();held=ses;ses=null;fromNew=false;speech?.stop();$('muteBox').hidden=true}
+/* Nächster Schritt der unterbrochenen Runde: ein schon geprüftes Wort (done) ist erledigt */
+function heldText(){const k=held.pos+(held.phase==='done'?1:0),left=held.q.length-k;
+  return k<held.first?`Weiter bei Wort ${k+1} von ${held.first}`:left>0?`Weiter: noch ${left} ${left===1?'Wort':'Wörter'} verbessern`:'Runde abschliessen'}
+function resumeRound(){ses=held;held=null;markHistory();
+  if(ses.phase==='done'){next();return}
+  renderPractice();
+  if(ses.phase==='ask')speakCur();else say([cur().w],Math.max(0.5,st.rate-0.2))}
+function startRound(){held=null;fromNew=false;ses.phase='ask';markHistory();renderPractice();speakCur()}
+/* Zurück-Taste: unterbricht die Runde, statt die App zu schliessen. Dafür bekommt die Runde einen eigenen
+   Eintrag im Verlauf. Nach der Runde führt «Zurück» auf den Startbildschirm. */
+function markHistory(){if(!history.state?.round)history.pushState({round:1},'')}
+addEventListener('popstate',e=>{
+  if(e.state?.round||/prio=/.test(location.hash))return;             // vorwärts, oder ein Link mit Prioritätswörtern
+  if(inRound())pauseRound();else if(ses?.phase==='end')ses=null;else return;
+  tab('ueben');renderPractice();scrollTo(0,0)});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* Zusammenstellung einer Runde mit dem Wiederholungsplan (fsrs.js):
    1. fällige Wiederholungen – die Wörter, die am ehesten vergessen sind, zuerst
@@ -506,8 +548,14 @@ function renderPractice(){
       <p class="small">Das lässt sich später unter «Wörter &amp; Fortschritt» ändern.</p>`;
     P.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{st.level=+b.dataset.lvl;save();ses=null;renderPractice()});
     maybeApply();return}
-  if(idle&&builtinState==='loading'&&st.mode!=='own'){kbdShow();P.innerHTML='<h2>Einen Moment …</h2><p>Die Wörter werden geladen.</p>';return}
+  if(idle&&builtinState==='loading'&&(st.mode!=='own'||held)){kbdShow();P.innerHTML='<h2>Einen Moment …</h2><p>Die Wörter werden geladen.</p>';return}
+  if(idle&&held&&!fromNew){kbdShow();
+    P.innerHTML=`<h2>Schön, bist du wieder da!</h2><p>Deine letzte Runde ist noch nicht fertig. Alles, was du geschrieben hast, ist gespeichert.</p>
+      <div class="row"><button class="btn pri" id="resume">${heldText()}</button><button class="btn" id="fresh">Neue Runde</button></div>`;
+    $('resume').onclick=resumeRound;$('fresh').onclick=()=>{fromNew=true;ses=null;renderPractice()};
+    maybeApply();return}
   if(!ses)newSession();
+  if(inRound())saveRound();
   if(!ses.first){kbdShow();
     P.innerHTML=st.mode==='own'
       ?`<h2>Noch keine eigenen Wörter</h2><p>Tragt unter «Wörter &amp; Fortschritt» › «Meine Wörter» die Wörter ein, die geübt werden sollen – oder übt mit allen Wörtern.</p><div class="row"><button class="btn pri" id="goW">Wörter eintragen</button><button class="btn" id="goMix">Alle Wörter üben</button></div>`
@@ -522,11 +570,11 @@ function renderPractice(){
         <button role="radio" aria-checked="${st.mode==='own'}" data-mode="own">Nur meine Wörter (${st.own.length})</button></div>`:'';
     P.innerHTML=`<h2>Bereit?</h2>${modes}<p>Du hörst ${ses.first} Wörter${ses.plan?.due?` – ${ses.plan.due} davon zum Wiederholen`:''}${ses.plan?.prio?`${ses.plan.due?' und':' –'} ${ses.plan.prio} besonders wichtige zuerst`:''}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
     P.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(st.mode===b.dataset.mode)return;st.mode=b.dataset.mode;save();ses=null;renderPractice()});
-    $('go').onclick=()=>{ses.phase='ask';renderPractice();speakCur()};maybeApply();return}
+    $('go').onclick=startRound;maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
     P.innerHTML=`<div class="dots">${dots}</div><div class="end"><h2>Geschafft!</h2><div class="score">${ok} / ${ses.first}</div><p>beim ersten Versuch richtig${ok===ses.first?' – super!':'. Die anderen Wörter kommen beim nächsten Mal wieder dran.'}</p>${endExtras()}<button class="btn pri" id="again">Neue Runde</button></div>`;
-    $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();ses.phase='ask';renderPractice();speakCur()};return}
+    $('again').onclick=()=>{if(upd.waiting){applyUpdate();return}newSession();startRound()};return}
   const it=info(cur().w),own=kbdOn(),ph=ses.phase==='fix'?'Jetzt abschreiben':'Hier schreiben';
   const write=own
     ?`<div class="write"><div id="inp" class="typed${ses.phase==='done'?' ro':''}" role="textbox" aria-readonly="true" aria-label="Hier schreiben" data-ph="${ph}"><span class="tx"></span><span class="caret"></span></div></div>`
@@ -539,7 +587,8 @@ function renderPractice(){
   ${own?fb:''}${write}
   <div class="row"${own&&ses.phase!=='done'?' hidden':''}><button class="btn pri" id="act">${ses.phase==='done'?'Weiter':'Prüfen'}</button></div>
   ${own?'':fb}`;
-  $('play').onclick=()=>{ses.listens++;speakCur()};$('slow').onclick=()=>{ses.slow=true;speakCur(true)};
+  // War die letzte Ansage gar nicht zu hören, zählt das nochmalige Antippen nicht als Mühe
+  $('play').onclick=()=>{if(speech?.heard())ses.listens++;saveRound();speakCur()};$('slow').onclick=()=>{ses.slow=true;saveRound();speakCur(true)};
   const inp=$('inp');
   if(ses.phase==='fix'||ses.phase==='done')showFb();
   $('act').onclick=act;
@@ -594,7 +643,7 @@ function prioResult(w,ok,now){const x=prioOf(w);if(!x||x.done)return;
 function next(){ses.pos++;ses.fb=null;ses.wrong='';ses.typed='';ses.listens=0;ses.slow=false;ses.newEarn=null;
   if(ses.pos>=ses.q.length){
     if(RW){ses.earned=(ses.earned||[]).concat(RW.onRoundEnd(st.rw,{now:Date.now(),stats:A?st.stats:{},rate:A?A.Stats.rate:()=>1,label:tagLabel}));save()}
-    ses.phase='end';renderPractice();refreshList();return}
+    ses.phase='end';dropRound();renderPractice();refreshList();return}
   ses.phase='ask';renderPractice();speakCur()}
 
 /* ---------- Problemstellen (Elternansicht) ---------- */
@@ -682,11 +731,11 @@ $('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$
 $('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
     if(d&&d.v===2)s=fromV2(d);else if(d&&Array.isArray(d.words))s=fromV1(d);else throw 0;
     for(const k of['rate','voice','kbd','guard'])s[k]=st[k];
-    st=s;initRewards();save();ses=null;refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
+    st=s;initRewards();save();ses=null;dropRound();refreshList();renderPractice();$('restMsg').textContent='Sicherung geladen.'}
   catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
 let armed=false;
 $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
-  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';x.done=0});save();ses=null;armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Eigene Wörter, Stempel und Sammlung bleiben.'};
+  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';x.done=0});save();ses=null;dropRound();armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Eigene Wörter, Stempel und Sammlung bleiben.'};
 
 /* ---------- Prioritätswörter (Eltern) ---------- */
 const fmtDay=ts=>new Date(ts).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'});
@@ -729,7 +778,7 @@ $('pImpB').onclick=()=>{const items=parseCode($('pImp').value);
   const n=addPrio(items);$('pImp').value='';formDirty=false;$('pImpMsg').textContent=n?`${n} neue Wörter übernommen.`:'Alle Wörter waren schon in der Liste.';refreshList();resetIfIdle()};
 /* Link geöffnet: auf der Übungsseite nachfragen */
 function checkImportLink(){const m=location.hash.match(/prio=([A-Za-z0-9_-]+)/);if(!m)return;
-  const items=parseCode(m[1]),box=$('impBox');history.replaceState(null,'',location.pathname+location.search);
+  const items=parseCode(m[1]),box=$('impBox');history.replaceState(history.state,'',location.pathname+location.search);
   if(!items||!items.length)return;
   box.innerHTML=`<h2>Neue Prioritätswörter</h2><p>${items.length} Wörter von einem anderen Gerät: <b>${items.map(x=>esc(x.w)).join(', ')}</b></p><div class="row"><button class="btn pri" id="impYes">Übernehmen</button><button class="btn" id="impNo">Nicht übernehmen</button></div>`;
   box.hidden=false;
