@@ -26,27 +26,27 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 |---|---|
 | `index.html` | Die ganze App: HTML, CSS und das Haupt-Script in einem `{ … }`-Block (~850 Zeilen) |
 | `analyse.js` | Fehleranalyse: Muster in Wörtern erkennen (`tagWord`), Fehler Mustern zuordnen (`analyse`), Statistik (`Stats`) |
-| `fsrs.js` | Wiederholungsplan nach FSRS-4.5 (Standardparameter, Ziel 90 %, max. 90 Tage, «sitzt» ab S ≥ 21 Tage) |
+| `fsrs.js` | Wiederholungsplan nach FSRS-4.5 (Standardparameter, Ziel 90 %, max. 90 Tage, «sitzt» ab S ≥ 21 Tage **und** an 3 verschiedenen Tagen in Folge auf Anhieb richtig) |
 | `rewards.js` | Stempel, Abzeichen, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
 | `speech.js` | Sprachausgabe: erkennt verschluckte Ansagen, versucht es neu und meldet, wenn es stumm bleibt |
 | `sw.js` | Service Worker: Seite und `*.json` zuerst aus dem Netz (4 s), sonst Cache; Rest aus dem Cache; Update wartet auf `SKIP_WAITING` |
 | `words/de-ch.txt` | **Quelle** der eingebauten Wortliste (671 Wörter): `Wort \| Stufe \| Muster \| Satz` |
 | `words/de-ch.json` | Daraus erzeugt (`python3 tools/build_words.py`), **nie von Hand bearbeiten** |
 | `tools/build_words.py` | Muster-Positionen finden, Liste prüfen, JSON schreiben; `--check` für den Build |
-| `tools/build.sh` | Baut `_site/` und setzt die Version (Commit-Hash) in `index.html` und `sw.js` ein |
+| `tools/build.sh` | Baut `_site/`, bettet die Scripts in `index.html` ein und setzt die Version (Commit-Hash) in `index.html` und `sw.js` ein |
 | `tools/make_icons.py` | Erzeugt die PNG-Icons ohne Zusatzbibliotheken |
 | `tests/*.test.js` | Tests (Node und Browser), `tests/index.html` führt alle im Browser aus |
 | `.github/workflows/tests.yml` | Bei jedem PR: Tests und Build |
 | `.github/workflows/pages.yml` | Bei Push auf `main`: Tests → Build → GitHub Pages (Pages ist auf «GitHub Actions» umgestellt) |
 | `woerterheft.html` | Die ursprüngliche Einzeldatei vor der PWA. Wird nicht veröffentlicht. Kann wohl weg, Silvia fragen. |
 
-**Neue Dateien**, die die App braucht, müssen an drei Stellen eingetragen werden: `tools/build.sh` (`cp`), `sw.js` (`FILES`) und, falls Tests, beide Workflows plus `tests/index.html`.
+**Neue Scripts** in `index.html` mit `<script src="…">` einbinden; `tools/build.sh` bettet sie beim Veröffentlichen in die Seite ein (sonst mischt der Service Worker nach einem Update neue Seite und alte Scripts). Andere neue Dateien an zwei Stellen eintragen: `tools/build.sh` (`cp`) und `sw.js` (`FILES`). Tests in beide Workflows und `tests/index.html`.
 
 ## Datenmodell (localStorage `woerterheft-v2`)
 
 ```
 { v:2, own:[{w,s}], prio:[{w,s,note,added,streak,okDay,done}],
-  prog:{ Wort:{ok,bad,last,wrongs?,s,d,due} },     // s/d/due = FSRS
+  prog:{ Wort:{ok,bad,last,wrongs?,s,d,due,run,day} },  // s/d/due = FSRS, run/day = richtige Tage in Folge
   stats:{ muster:{a,b,n,err,ex} },                  // analyse.js
   rw:{stamps,coll,badges,better,worst,weeks,days,goal,seenParent,reward},
   level:1|2|3|null, mode:'mix'|'own', offTags, offWords, per, ema,
@@ -70,7 +70,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 
 ## Testen
 
-- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 95/95 grün (34 Analyse, 22 FSRS, 26 Belohnungen, 13 Sprachausgabe).
+- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 104/104 grün (34 Analyse, 31 FSRS, 26 Belohnungen, 13 Sprachausgabe).
 - **Lokaler Server:** Das Vorschau-Werkzeug (`preview_start` mit `.claude/launch.json`) sucht seit der Umbenennung noch im alten Ordner `diktator`. Darum diesen Server starten:
   ```bash
   cd /Users/silvia/checkouts/woerterheft && python3 -m http.server 8002

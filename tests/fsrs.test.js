@@ -26,7 +26,7 @@
   let c = g, prev = days(g), grow = true, seq = [prev];
   for (let i = 0; i < 5; i++) { c = F.review(c, F.GOOD, c.due); const d = days(c); seq.push(d); if (d < prev || (d === prev && d !== F.MAX_DAYS)) grow = false; prev = d; }
   ok('richtig, richtig, …: Abstände wachsen bis zur Obergrenze', grow && seq[seq.length - 1] === F.MAX_DAYS, seq);
-  ok('nach 6× richtig: «sitzt»', F.isMature(c), c);
+  ok('nach 6× richtig: «sitzt»', F.isStable(c), c);
 
   // Ein Fehler verkürzt den Abstand deutlich
   const f = F.review(c, F.AGAIN, c.due);
@@ -47,14 +47,31 @@
   // Abrufwahrscheinlichkeit und Fälligkeit
   ok('Abrufwahrscheinlichkeit sinkt mit der Zeit', F.recall(g, t0 + DAY) > F.recall(g, t0 + 10 * DAY));
   ok('nicht fällig vor dem Termin, fällig danach', !F.isDue(g, g.due - 1) && F.isDue(g, g.due));
-  ok('Punkte für die Anzeige', F.pips(null) === 0 && F.pips({ s: 5 }) === 2 && F.pips({ s: 30 }) === 4);
+  ok('Punkte für die Anzeige', F.pips(null) === 0 && F.pips({ s: 5 }) === 2 && F.pips({ s: 30 }) === 3 && F.pips({ s: 30, run: 3 }) === 4);
 
   // Übernahme aus dem alten Zähler
   ok('alt: nie geübt → kein Zustand', F.fromLevel({ lvl: 0, ok: 0, bad: 0, last: 0 }) === null);
   const m4 = F.fromLevel({ lvl: 4, ok: 4, bad: 0, last: t0 });
-  ok('alt: 4× richtig → sitzt', F.isMature(m4), m4);
+  ok('alt: 4× richtig → stabil, sitzt aber noch nicht', F.isStable(m4) && !F.isMature(F.initRun({ ...m4 }, false)), m4);
   const m0 = F.fromLevel({ lvl: 0, ok: 1, bad: 2, last: t0 });
   ok('alt: zuletzt falsch → bald fällig', days(m0) === 1 && !F.isMature(m0), m0);
+
+  // «Sitzt» erst nach drei richtigen Tagen in Folge (#20)
+  const answer = (c, ok, day) => F.countDay({ ...c, ...F.review(c && c.s ? c : null, ok ? F.GOOD : F.AGAIN, t0 + day * F.DAY) }, ok, 'Tag' + day);
+  let w = answer(null, true, 0);
+  ok('neues Wort einmal richtig → sitzt nicht', !F.isMature(w), w);
+  w = answer(w, true, 14);
+  ok('zweimal richtig mit 14 Tagen Abstand → stabil, sitzt nicht', F.isStable(w) && !F.isMature(w), w);
+  ok('am gleichen Tag nochmals richtig → zählt als ein Tag', answer(w, true, 14).run === 2);
+  ok('dritter Tag richtig → sitzt', F.isMature(answer(w, true, 30)));
+  const bad = answer(w, false, 30);
+  ok('Fehler → von vorne', bad.run === 0 && answer(bad, true, 30).run === 1, bad);
+  let q = null; for (const d of [0, 1, 2]) q = answer(q, true, d);
+  ok('drei Tage direkt nacheinander → hält noch nicht lange genug, sitzt nicht', q.run === 3 && !F.isMature(q), q);
+  const v1 = F.initRun(F.fromLevel({ lvl: 1, ok: 1, bad: 0, last: t0 }), false);
+  ok('«nämlich»: einmal richtig in Version 1, 14 Tage später nochmals → sitzt nicht', !F.isMature(answer(v1, true, 14)));
+  ok('schon in der Sammlung → sitzt weiterhin', F.isMature(F.initRun({ s: 30, d: 5 }, true)));
+  ok('vorhandener Zähler wird nicht überschrieben', F.initRun({ s: 30, d: 5, run: 1 }, true).run === 1);
 
   const failed = results.filter(r => !r.ok);
   if (typeof module === 'object') {
