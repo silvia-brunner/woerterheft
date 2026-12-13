@@ -135,9 +135,6 @@ ul.pl .ex{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700}
 ul.pl .ex s{color:var(--bad);font-weight:400}
 .lvls{display:grid;gap:10px;margin:16px 0;max-width:360px}
 .lvls .btn{font-size:19px;min-height:56px}
-.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--bg);margin:4px 0 6px}
-.seg button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:8px 14px;min-height:44px;background:transparent;color:var(--muted);cursor:pointer}
-.seg button[aria-checked=true]{background:var(--cover);color:#fff}
 em.tag{font-style:normal;font-size:12px;font-weight:700;background:var(--bg);color:var(--muted);border-radius:6px;padding:1px 6px;vertical-align:2px}
 ul.tl{list-style:none;margin:10px 0 0;padding:0}
 ul.tl li{border-bottom:1px solid var(--line);padding:6px 0}
@@ -229,17 +226,30 @@ ul.way{margin:0;padding-left:20px}
   </div>
   <div id="parent">
   <div class="page">
-    <h2>Prioritätswörter</h2>
-    <p class="small" style="margin-top:0">Wörter, die gerade wichtig sind – zum Beispiel aus einem Diktat oder den Hausaufgaben. Sie kommen in jeder Runde zuerst dran (höchstens die halbe Runde), bis sie an drei verschiedenen Tagen auf Anhieb richtig waren. Danach übt die App sie normal weiter. Auch in der Liste unten lässt sich jedes Wort mit dem Stern zur Priorität machen.</p>
+    <h2>Meine Wörter</h2>
+    <p class="small" style="margin-top:0">Wörter, die euch wichtig sind – zum Beispiel aus einem Diktat oder den Hausaufgaben. Was unter <b>«Jetzt üben»</b> steht, kommt in jeder Runde dran, auch wenn es mehr als zehn Wörter sind. War ein Wort an drei verschiedenen Tagen auf Anhieb richtig, wechselt es in den <b>Vorrat</b>. Dort bleibt es gespeichert und kommt ab und zu dran, wie andere Wörter auch. Mit dem Stern wechselst du selbst.</p>
     <div class="pform">
       <label for="pw">Wort</label><input id="pw" autocomplete="off" autocapitalize="off" spellcheck="false">
       <label for="ps">Beispielsatz <span class="small">(wenn das Wort allein nicht eindeutig ist)</span></label><input id="ps" autocomplete="off" spellcheck="false">
       <label for="pn">Notiz für dich <span class="small">(z. B. «im Diktat als Fahrad»)</span></label><input id="pn" autocomplete="off">
-      <div class="row" style="margin-top:10px"><button class="btn pri" id="pAdd">Hinzufügen</button><span class="small" id="pMsg"></span></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="pAdd">Jetzt üben</button><button class="btn" id="pAddR">In den Vorrat</button><span class="small" id="pMsg" role="status"></span></div>
     </div>
+    <details id="pMany"><summary>Ganze Liste eintragen</summary>
+      <label for="ta">Ein Wort pro Zeile. Nach einem senkrechten Strich darf ein Beispielsatz folgen.</label>
+      <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <p class="small">Beispiel: <b>dass | Ich glaube, dass es regnet.</b> – Ein «ß» wird automatisch zu «ss».</p>
+      <div class="row"><button class="btn pri" id="saveW">Alle jetzt üben</button><button class="btn" id="saveWR">Alle in den Vorrat</button><span class="small" id="saved" role="status"></span></div>
+    </details>
+    <h3 class="h3" id="plH"></h3>
     <ul class="wl" id="pl"></ul>
+    <p class="small" id="plInfo" hidden></p>
+    <button class="btn" id="pAllRest" hidden>Alle in den Vorrat</button>
+    <details id="pRest"><summary id="prH"></summary>
+      <ul class="wl" id="pr"></ul>
+      <button class="btn" id="pAllNow" style="margin-top:10px">Ganzen Vorrat jetzt üben</button>
+    </details>
     <details id="pShare"><summary>Auf ein anderes Gerät übertragen</summary>
-      <p class="small">Prioritätswörter auf dem eigenen Handy eintragen und dann ans Gerät des Kindes schicken. Den Link dort öffnen – oder, falls die App auf dem Home-Bildschirm liegt, den Link hier einfügen.</p>
+      <p class="small">Wörter auf dem eigenen Handy eintragen und dann die Liste «Jetzt üben» ans Gerät des Kindes schicken. Den Link dort öffnen – oder, falls die App auf dem Home-Bildschirm liegt, den Link hier einfügen.</p>
       <div class="row"><button class="btn" id="pLink">Link teilen</button><span class="small" id="pLinkMsg"></span></div>
       <label for="pImp" style="margin-top:12px">Link oder Code einfügen</label>
       <textarea id="pImp" style="min-height:70px" spellcheck="false"></textarea>
@@ -261,7 +271,7 @@ ul.way{margin:0;padding-left:20px}
     <p class="small" id="poolInfo"></p>
     <details class="how"><summary>So wählt die App die Wörter aus</summary>
       <p class="small">Für jedes Wort schätzt die App, wie lange es sich deine Tochter merkt (nach dem Verfahren FSRS, das auch Lernkarten-Apps wie Anki verwenden). Ein Wort kommt wieder dran, kurz bevor es vermutlich vergessen ist: nach einem Fehler schon am nächsten Tag, nach richtigen Antworten in immer grösseren Abständen – bis höchstens drei Monate. «Sitzt» bedeutet: Das Wort war an drei verschiedenen Tagen in Folge auf Anhieb richtig und hält voraussichtlich drei Wochen oder länger.</p>
-      <p class="small">Jede Runde beginnt mit den fälligen Wörtern. Dazu kommen ein paar neue – eigene Wörter und Wörter mit Mustern, die gerade Mühe machen, eher als andere. Läuft es sehr gut, werden die neuen Wörter schwieriger, sonst leichter. Wer ein Wort richtig schreibt, es aber langsam oder mehrmals anhören musste, bekommt es etwas früher wieder.</p>
+      <p class="small">Zuerst kommen alle Wörter, die bei «Meine Wörter» unter «Jetzt üben» stehen. Ist die Runde damit noch nicht voll, folgen die fälligen Wörter und ein paar neue – Wörter aus dem Vorrat und solche mit Mustern, die gerade Mühe machen, eher als andere. Läuft es sehr gut, werden die neuen Wörter schwieriger, sonst leichter. Wer ein Wort richtig schreibt, es aber langsam oder mehrmals anhören musste, bekommt es etwas früher wieder.</p>
     </details>
     <ul class="wl" id="wl"></ul>
   </div>
@@ -270,13 +280,6 @@ ul.way{margin:0;padding-left:20px}
     <p class="small" style="margin-top:0">Welche Rechtschreibmuster machen gerade Mühe? Gezählt wird der erste Versuch bei jedem Wort; neuere Versuche zählen mehr.</p>
     <ul class="pl" id="probs"></ul>
     <p class="small" id="strong" hidden></p>
-  </div>
-  <div class="page">
-    <h2>Meine Wörter</h2>
-    <label for="ta">Eigene Wörter, zum Beispiel die Wörterliste fürs nächste Diktat. Sie kommen öfter dran als die eingebauten Wörter. Ein Wort pro Zeile; nach einem senkrechten Strich darf ein Beispielsatz folgen – hilfreich bei Wörtern wie «das/dass».</label>
-    <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
-    <p class="small">Beispiel: <b>dass | Ich glaube, dass es regnet.</b> – Ein «ß» wird automatisch zu «ss» (Schweizer Schreibweise). Vor einem Diktat lässt sich beim Üben «Nur meine Wörter» wählen.</p>
-    <div class="row"><button class="btn pri" id="saveW">Liste speichern</button><span class="small" id="saved"></span></div>
   </div>
   <div class="page">
     <h2>Eingebaute Wörter</h2>
@@ -332,16 +335,24 @@ const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
 
 /* ---------- Gespeicherte Daten (Version 2) ----------
-   own:   eigene Wörter [{w,s}]
+   prio:  «Meine Wörter» der Eltern, siehe cleanPrio (früher zwei Listen: own und prio)
    prog:  Fortschritt pro Wort (eingebaute und eigene) {ok,bad,last,wrongs} und Wiederholungsplan {s,d,due} (fsrs.js)
    stats: Fehlerstatistik pro Rechtschreibmuster (analyse.js)
-   level: Klassenstufe 1–3 für die eingebaute Liste · mode: 'mix' (alle) oder 'own' (nur eigene)
+   level: Klassenstufe 1–3 für die eingebaute Liste
    offTags/offWords: ausgeschaltete Muster und Wörter der eingebauten Liste
    Die Daten der Version 1 bleiben unter ihrem alten Schlüssel unangetastet liegen. */
-const fresh=()=>({v:2,own:[],prio:[],prog:{},stats:{},level:null,mode:'mix',offTags:[],offWords:[],per:10,ema:0.8,rate:1,tempo:2,voice:'',kbd:'auto',guard:true});
-/* Prioritätswort der Eltern: {w,s,note,added,streak,okDay,done} – «done» (Zeitpunkt) nach PRIO_DAYS Tagen auf Anhieb richtig */
+const fresh=()=>({v:2,prio:[],prog:{},stats:{},level:null,offTags:[],offWords:[],per:10,ema:0.8,rate:1,tempo:2,voice:'',kbd:'auto',guard:true});
+/* Eintrag in «Meine Wörter»: {w,s,note,added,streak,okDay,done,rest}
+   done (Zeitpunkt) = an PRIO_DAYS Tagen auf Anhieb richtig · rest = von Hand in den Vorrat gelegt · sonst «Jetzt üben» (isNow) */
 const PRIO_DAYS=3;
-const cleanPrio=o=>({w:String(o.w),s:String(o.s||''),note:String(o.note||''),added:+o.added||Date.now(),streak:+o.streak||0,okDay:String(o.okDay||''),done:+o.done||0});
+const cleanPrio=o=>({w:String(o.w),s:String(o.s||''),note:String(o.note||''),added:+o.added||Date.now(),streak:+o.streak||0,okDay:String(o.okDay||''),done:+o.done||0,rest:!!o.rest});
+const isNow=x=>!x.done&&!x.rest;
+const setNow=(x,on)=>{if(on===isNow(x))return false;if(on){if(x.done){x.streak=0;x.okDay=''}x.done=0;x.rest=false}else x.rest=true;return true};
+/* Die frühere Liste «Meine Wörter» (own) kommt in den Vorrat. Ihr Satz galt schon bisher vor dem anderen. */
+function takeOwn(s,own){const have=new Map(s.prio.map(x=>[x.w,x]));
+  for(const o of own){if(!o||typeof o.w!=='string'||!o.w)continue;const x=have.get(o.w),t=String(o.s||'');
+    if(x){if(t)x.s=t}else{const n=cleanPrio({w:o.w,s:t,rest:true});s.prio.push(n);have.set(n.w,n)}}
+  delete s.own;delete s.mode}
 const num=x=>+x||0;
 const F=window.FSRS,RW=window.Rewards;
 function cleanProg(p){const o={ok:num(p.ok),bad:num(p.bad),last:num(p.last)};
@@ -351,10 +362,11 @@ function cleanProg(p){const o={ok:num(p.ok),bad:num(p.bad),last:num(p.last)};
   if(p.run!=null){o.run=num(p.run);o.day=String(p.day||'')}             // richtige Tage in Folge (fehlt bei Daten von früher)
   return o}
 function fromV1(d){  // Version 1: {words:[{w,s,lvl,ok,bad,last,wrongs}], sample, stats, rate, voice, kbd}
-  const s=fresh();
+  const s=fresh(),own=[];
   for(const w of d.words||[]){if(!w||typeof w.w!=='string')continue;
-    if(!d.sample)s.own.push({w:w.w,s:String(w.s||'')});
+    if(!d.sample)own.push({w:w.w,s:w.s});
     if(num(w.ok)+num(w.bad)>0)s.prog[w.w]=cleanProg(w)}
+  takeOwn(s,own);
   if(d.stats&&typeof d.stats==='object')s.stats=d.stats;
   for(const k of['rate','voice','kbd'])if(d[k]!=null)s[k]=d[k];
   if(s.rate===OLD_RATE)s.rate=1;
@@ -363,12 +375,12 @@ function fromV1(d){  // Version 1: {words:[{w,s,lvl,ok,bad,last,wrongs}], sample
 const OLD_RATE=0.85;
 function fromV2(d){const s={...fresh(),...d};
   if(!d.tempo){if(s.rate===OLD_RATE)s.rate=1;s.tempo=2}
-  s.own=(Array.isArray(d.own)?d.own:[]).filter(o=>o&&typeof o.w==='string').map(o=>({w:o.w,s:String(o.s||'')}));
   s.prog={};for(const[w,p]of Object.entries(d.prog||{}))if(p&&typeof p==='object')s.prog[w]=cleanProg(p);
   s.stats=d.stats&&typeof d.stats==='object'?d.stats:{};
-  s.level=[1,2,3].includes(d.level)?d.level:null;s.mode=d.mode==='own'?'own':'mix';
+  s.level=[1,2,3].includes(d.level)?d.level:null;
   s.per=[5,10,15,20].includes(d.per)?d.per:10;s.ema=num(d.ema)||0.8;s.guard=d.guard!==false;
   s.prio=(Array.isArray(d.prio)?d.prio:[]).filter(o=>o&&typeof o.w==='string'&&o.w).map(cleanPrio);
+  takeOwn(s,Array.isArray(d.own)?d.own:[]);
   s.offTags=Array.isArray(d.offTags)?d.offTags.map(String):[];s.offWords=Array.isArray(d.offWords)?d.offWords.map(String):[];
   return s}
 function load(){
@@ -396,18 +408,16 @@ fetch('words/de-ch.json').then(r=>r.json()).then(d=>{
   if(!$('v-woerter').hidden)refreshList()});
 const tagsFor=w=>BUILTIN.get(w)?.tags||(A?A.tagWord(w):[]);
 const tagLabel=t=>t==='other'?'andere Stellen':TAGINFO[t]?.label||t;
-const ownMap=()=>new Map(st.own.map(o=>[o.w,o]));
 /* Wort mit Beispielsatz: ein eigener Satz hat Vorrang vor dem eingebauten */
 const prioOf=w=>st.prio.find(x=>x.w===w);
-function info(w){const o=ownMap().get(w),pr=prioOf(w),b=BUILTIN.get(w);return{w,s:o?.s||pr?.s||b?.s||'',own:!!o,prio:!!pr,lvl:b?.lvl||0}}
+function info(w){const pr=prioOf(w),b=BUILTIN.get(w);return{w,s:pr?.s||b?.s||'',lvl:b?.lvl||0}}
 /* Alle Wörter, die gerade geübt werden können */
 function pool(){
   const out=new Map(),offT=new Set(st.offTags),offW=new Set(st.offWords);
-  if(st.mode!=='own')for(const e of BUILTIN.values()){
+  for(const e of BUILTIN.values()){
     if(e.lvl>(st.level||1)||offW.has(e.w)||e.tags.some(t=>offT.has(t.t)))continue;
     out.set(e.w,{w:e.w,own:false,lvl:e.lvl})}
-  for(const o of st.own)out.set(o.w,{w:o.w,own:true,lvl:BUILTIN.get(o.w)?.lvl||0});
-  for(const x of st.prio)if(!out.has(x.w))out.set(x.w,{w:x.w,own:true,lvl:BUILTIN.get(x.w)?.lvl||0});   // Prioritätswörter immer
+  for(const x of st.prio)out.set(x.w,{w:x.w,own:true,lvl:BUILTIN.get(x.w)?.lvl||0});   // «Meine Wörter» immer, auch bei ausgeschalteten Mustern
   return[...out.values()]}
 
 /* ---------- Sprache ---------- */
@@ -478,16 +488,16 @@ function startRound(){held=null;fromNew=false;ses.phase='ask';markHistory();rend
    Eintrag im Verlauf. Nach der Runde führt «Zurück» auf den Startbildschirm. */
 function markHistory(){if(!history.state?.round)history.pushState({round:1},'')}
 addEventListener('popstate',e=>{
-  if(e.state?.round||/prio=/.test(location.hash))return;             // vorwärts, oder ein Link mit Prioritätswörtern
+  if(e.state?.round||/prio=/.test(location.hash))return;             // vorwärts, oder ein Link mit Wörtern
   if(inRound())pauseRound();else if(ses?.phase==='end')ses=null;else return;
   tab('ueben');renderPractice();scrollTo(0,0)});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* Zusammenstellung einer Runde mit dem Wiederholungsplan (fsrs.js):
    1. fällige Wiederholungen – die Wörter, die am ehesten vergessen sind, zuerst
-   2. neue Wörter, zufällig gewichtet: eigene Wörter, Wörter mit Mustern, die gerade Mühe machen (#2),
+   2. neue Wörter, zufällig gewichtet: Wörter aus dem Vorrat, Wörter mit Mustern, die gerade Mühe machen (#2),
       und eine passende Stufe: Läuft es sehr gut, kommen schwierigere Wörter, sonst leichtere.
       Ziel sind etwa 80–85 % richtige Antworten beim ersten Versuch.
-   3. reicht das nicht (z. B. «Nur meine Wörter» vor einem Diktat), wird vorgeholt, was am unsichersten ist
+   3. reicht das nicht, wird vorgeholt, was am unsichersten ist
    Danach werden die Wörter so gemischt, dass nicht dasselbe Muster zweimal hintereinander kommt. */
 function weakness(w){if(!A)return 0;let m=0;
   for(const t of tagsFor(w)){const s=st.stats[t.t];if(s&&s.n>=3)m=Math.max(m,A.Stats.rate(s))}return m}
@@ -496,13 +506,13 @@ function pickWeighted(items,weight,n){const out=[],rest=items.map(x=>({x,wt:weig
     while(k<rest.length-1&&(r-=rest[k].wt)>0)k++;out.push(rest.splice(k,1)[0].x)}return out}
 function newSession(){
   const all=Number(st.per)||10,now=Date.now(),ema=st.ema??0.8;
-  // Prioritätswörter der Eltern zuerst – höchstens die halbe Runde, die ältesten zuerst
-  const pq=st.prio.filter(x=>!x.done).sort((a,b)=>a.added-b.added).slice(0,Math.floor(all/2)).map(x=>x.w),pset=new Set(pq);
-  const P=pool().filter(x=>!pset.has(x.w)),per=all-pq.length;
+  // «Jetzt üben»: alle, auch wenn die Runde dadurch länger wird – zum Beispiel vor einem Diktat. Sonst wird aufgefüllt.
+  const pq=interleave(shuffle(st.prio.filter(isNow).map(x=>x.w))),pset=new Set(pq);
+  const P=pool().filter(x=>!pset.has(x.w)),per=Math.max(0,all-pq.length);
   const r=w=>F?F.recall(st.prog[w],now):0;
   const due=P.filter(x=>seen(x.w)&&(!F||F.isDue(st.prog[x.w],now))).sort((a,b)=>r(a.w)-r(b.w));
   const unseen=P.filter(x=>!seen(x.w));
-  const newWanted=Math.min(unseen.length,ema>0.9?4:ema<0.7?2:3);
+  const newWanted=Math.min(per,unseen.length,ema>0.9?4:ema<0.7?2:3);
   const rev=due.slice(0,per-newWanted);
   const lvW=x=>{const lv=st.level||1;if(!x.lvl||x.own)return 1;
     if(ema>0.9)return x.lvl===lv?3:0.5;                       // läuft gut: eher die eigene Stufe
@@ -622,17 +632,21 @@ function keepAboveKbd(el){if(!el||$('kbd').hidden)return;
   const limit=innerHeight-$('kbd').offsetHeight-12,r=el.getBoundingClientRect();
   if(r.bottom>limit||r.top<0)scrollBy({top:r.bottom-limit,behavior:'instant'})}
 
+function planText(){const n=ses.first,p=ses.plan||{},words=n===1?'1 Wort':`${n} Wörter`;
+  if(p.prio===n)return n===1?'1 Wort, das gerade besonders wichtig ist':`${words}, die gerade besonders wichtig sind`;
+  const parts=[p.prio?`${p.prio} besonders ${p.prio===1?'wichtiges':'wichtige'} zuerst`:'',p.due?`${p.due} zum Wiederholen`:''].filter(Boolean);
+  return words+(parts.length?` – ${parts.join(' und ')}`:'')}
 function renderPractice(){
   const P=$('practice');
   const idle=!ses||ses.phase==='start';
   // Erster Start: Klassenstufe wählen
-  if(idle&&!st.level&&st.mode!=='own'){kbdShow();
+  if(idle&&!st.level){kbdShow();
     P.innerHTML=`<h2>Willkommen!</h2><p>In welche Klasse gehst du? Danach geht es gleich los.</p>
       <div class="lvls">${[1,2,3].map(l=>`<button class="btn" data-lvl="${l}">${esc(LEVELS[l]||['','3./4. Klasse','5./6. Klasse','ab 7. Klasse'][l])}</button>`).join('')}</div>
       <p class="small">Das lässt sich später unter «Wörter &amp; Fortschritt» ändern.</p>`;
     P.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{st.level=+b.dataset.lvl;save();ses=null;renderPractice()});
     maybeApply();return}
-  if(idle&&builtinState==='loading'&&(st.mode!=='own'||held)){kbdShow();P.innerHTML='<h2>Einen Moment …</h2><p>Die Wörter werden geladen.</p>';return}
+  if(idle&&builtinState==='loading'){kbdShow();P.innerHTML='<h2>Einen Moment …</h2><p>Die Wörter werden geladen.</p>';return}
   if(idle&&held&&!fromNew){kbdShow();
     P.innerHTML=`<h2>Schön, bist du wieder da!</h2><p>Deine letzte Runde ist noch nicht fertig. Alles, was du geschrieben hast, ist gespeichert.</p>
       <div class="row"><button class="btn pri" id="resume">${heldText()}</button><button class="btn" id="fresh">Neue Runde</button></div>`;
@@ -641,18 +655,12 @@ function renderPractice(){
   if(!ses)newSession();
   if(inRound())saveRound();
   if(!ses.first){kbdShow();
-    P.innerHTML=st.mode==='own'
-      ?`<h2>Noch keine eigenen Wörter</h2><p>Tragt unter «Wörter &amp; Fortschritt» › «Meine Wörter» die Wörter ein, die geübt werden sollen – oder übt mit allen Wörtern.</p><div class="row"><button class="btn pri" id="goW">Wörter eintragen</button><button class="btn" id="goMix">Alle Wörter üben</button></div>`
-      :`<h2>Keine Wörter gefunden</h2><p>${builtinState==='failed'?'Die eingebaute Wortliste konnte nicht geladen werden. Bitte mit Internet erneut öffnen.':'Alle Muster oder Wörter sind ausgeschaltet.'}</p><button class="btn pri" id="goW">Zu den Wörtern</button>`;
-    $('goW').onclick=()=>tab('woerter');if($('goMix'))$('goMix').onclick=()=>{st.mode='mix';save();ses=null;renderPractice()};
+    P.innerHTML=`<h2>Keine Wörter gefunden</h2><p>${builtinState==='failed'?'Die eingebaute Wortliste konnte nicht geladen werden. Bitte mit Internet erneut öffnen.':'Alle Muster oder Wörter sind ausgeschaltet.'}</p><button class="btn pri" id="goW">Zu den Wörtern</button>`;
+    $('goW').onclick=()=>tab('woerter');
     maybeApply();return}
   kbdShow();
   if(ses.phase==='start'){
-    const modes=st.own.length?`<div class="seg" role="radiogroup" aria-label="Welche Wörter?">
-        <button role="radio" aria-checked="${st.mode!=='own'}" data-mode="mix">Alle Wörter</button>
-        <button role="radio" aria-checked="${st.mode==='own'}" data-mode="own">Nur meine Wörter (${st.own.length})</button></div>`:'';
-    P.innerHTML=`<h2>Bereit?</h2>${modes}<p>Du hörst ${ses.first} Wörter${ses.plan?.due?` – ${ses.plan.due} davon zum Wiederholen`:''}${ses.plan?.prio?`${ses.plan.due?' und':' –'} ${ses.plan.prio} besonders wichtige zuerst`:''}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
-    P.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(st.mode===b.dataset.mode)return;st.mode=b.dataset.mode;save();ses=null;renderPractice()});
+    P.innerHTML=`<h2>Bereit?</h2><p>Du hörst ${planText()}. Schreib jedes Wort so, wie du denkst, dass es richtig ist. Gross- und Kleinschreibung zählt.</p><button class="btn pri" id="go">Los geht’s</button>`;
     $('go').onclick=startRound;maybeApply();return}
   if(ses.phase==='end'){
     const ok=ses.res.filter(r=>r===true).length;
@@ -723,8 +731,8 @@ function act(){
   }
 }
 const dayOf=ts=>new Date(ts).toLocaleDateString('sv');                // JJJJ-MM-TT, lokale Zeit
-/* Prioritätswort: auf Anhieb richtig an PRIO_DAYS verschiedenen Tagen in Folge → erledigt */
-function prioResult(w,ok,now){const x=prioOf(w);if(!x||x.done)return;
+/* «Jetzt üben»: auf Anhieb richtig an PRIO_DAYS verschiedenen Tagen in Folge → geschafft, weiter im Vorrat */
+function prioResult(w,ok,now){const x=prioOf(w);if(!x||!isNow(x))return;
   const day=dayOf(now);
   if(!ok){x.streak=0;x.okDay='';return}
   if(x.okDay!==day){x.streak++;x.okDay=day}
@@ -749,41 +757,34 @@ function renderProblems(){
   $('strong').hidden=!strong.length;$('strong').textContent=strong.length?'Sitzt schon gut: '+strong.join(', ')+'.':''}
 
 /* ---------- Wortliste und Einstellungen ---------- */
+const starBtn=(w,on)=>`<button class="ic star" data-star="${esc(w)}" aria-pressed="${on}" aria-label="${esc(w)} jetzt üben">${STAR}</button>`;
+/* Stern: «Jetzt üben» an oder aus. Ein Wort, das noch nicht in der Liste steht, kommt dazu. */
+function toggleStar(w){const x=prioOf(w);if(x)setNow(x,!isNow(x));else st.prio.push(cleanPrio({w}));save();refreshList();resetIfIdle()}
 const resetIfIdle=()=>{if(!ses||ses.phase==='start'){ses=null;renderPractice()}};
 function refreshList(){
-  const P=pool(),inPool=new Set(P.map(x=>x.w)),own=ownMap();
-  const words=[...new Set([...Object.keys(st.prog).filter(seen),...st.own.map(o=>o.w)])];
+  const P=pool(),inPool=new Set(P.map(x=>x.w));
+  const words=Object.keys(st.prog).filter(seen);
   const p=w=>st.prog[w]||{ok:0,bad:0},now=Date.now();
   const m=words.filter(mature).length,practised=words.filter(seen).length;
   const dueN=words.filter(w=>F&&F.isDue(st.prog[w],now)).length;
   $('stats').innerHTML=`<div><b>${practised}</b><span>geübt</span></div><div><b>${m}</b><span>sitzen</span></div><div><b>${practised-m}</b><span>in Arbeit</span></div>`;
-  $('poolInfo').textContent=(dueN?`Heute fällig: ${dueN} Wörter. `:'')+(st.mode==='own'?`Gerade werden nur die eigenen Wörter geübt (${st.own.length}).`
-    :builtinState==='ok'?`Zur Auswahl stehen gerade ${P.length} Wörter.`:'');
+  $('poolInfo').textContent=(dueN?`Heute fällig: ${dueN} Wörter. `:'')+(builtinState==='ok'?`Zur Auswahl stehen gerade ${P.length} Wörter.`:'');
   const order=words.sort((a,b)=>(p(a).s||0)-(p(b).s||0)||p(b).bad-p(a).bad||a.localeCompare(b,'de'));
   const when=x=>{if(!x.due)return'';const d=Math.ceil((x.due-now)/86400000);return d<=0?' · heute fällig':d===1?' · morgen wieder':` · wieder in ${d} Tagen`};
-  $('wl').innerHTML=order.map(w=>{const x=p(w),o=own.has(w);
+  $('wl').innerHTML=order.map(w=>{const x=p(w),pr=prioOf(w),on=!!pr&&isNow(pr);
     const note=(mature(w)?'sitzt':x.ok+x.bad?`${x.ok}× richtig, ${x.bad}× falsch`:'noch nicht geübt')+when(x);
     const last=x.wrongs?.length&&!mature(w)?` · zuletzt: ${x.wrongs.map(esc).join(', ')}`:'';
-    const off=!inPool.has(w)&&st.mode!=='own'?' · gerade ausgeschaltet':'';
-    return`<li><button class="ic" data-say="${esc(w)}" aria-label="${esc(w)} anhören">${SPK}</button><span class="w">${esc(w)}${o?' <em class="tag">eigenes</em>':''}<small>${note}${last}${off}</small></span><span class="pips" title="${x.s?`merkt sich das Wort etwa ${Math.round(x.s)} Tage`:'noch nicht geübt'}">${[0,1,2,3].map(k=>`<i class="${(F?F.pips(x):0)>k?'on':''}"></i>`).join('')}</span><button class="ic star" data-star="${esc(w)}" aria-pressed="${!!prioOf(w)}" aria-label="${esc(w)} als Prioritätswort ${prioOf(w)?'entfernen':'markieren'}">${STAR}</button>${o?`<button class="ic" data-del="${esc(w)}" aria-label="${esc(w)} aus meinen Wörtern löschen">${DEL}</button>`:'<span class="ic" aria-hidden="true"></span>'}</li>`}).join('')
+    const off=!inPool.has(w)?' · gerade ausgeschaltet':'';
+    return`<li><button class="ic" data-say="${esc(w)}" aria-label="${esc(w)} anhören">${SPK}</button><span class="w">${esc(w)}${pr?` <em class="tag">${on?'jetzt üben':'Vorrat'}</em>`:''}<small>${note}${last}${off}</small></span><span class="pips" title="${x.s?`merkt sich das Wort etwa ${Math.round(x.s)} Tage`:'noch nicht geübt'}">${[0,1,2,3].map(k=>`<i class="${(F?F.pips(x):0)>k?'on':''}"></i>`).join('')}</span>${starBtn(w,on)}</li>`}).join('')
     ||'<li class="small">Noch nichts geübt.</li>';
   renderPrio();renderProblems();renderBuiltin();
   $('guardC').checked=st.guard!==false;
-  $('ta').value=st.own.map(o=>o.s?`${o.w} | ${o.s}`:o.w).join('\n');formDirty=false;
   $('kbdSel').value=st.kbd||'auto';$('perSel').value=String(st.per||10);
   $('rate').value=st.rate;$('rateV').textContent=st.rate<0.75?'langsam':st.rate>1?'schnell':'normal';
 }
-$('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),d=e.target.closest('[data-del]'),sr=e.target.closest('[data-star]');
-  if(sr){const w=sr.dataset.star;if(prioOf(w))st.prio=st.prio.filter(x=>x.w!==w);else st.prio.push(cleanPrio({w}));save();refreshList();resetIfIdle();return}
-  if(s){const w=info(s.dataset.say);say([w.w,w.s])}
-  if(d){st.own=st.own.filter(o=>o.w!==d.dataset.del);save();refreshList();resetIfIdle()}});
-$('saveW').onclick=()=>{
-  const done=new Set(),out=[];
-  for(const line of $('ta').value.split('\n')){const[w0,...rest]=line.split('|');const w=clean(w0||'').replace(/ß/g,'ss');if(!w||done.has(w))continue;done.add(w);
-    out.push({w,s:clean(rest.join('|')).replace(/ß/g,'ss')})}
-  st.own=out;if(!out.length&&st.mode==='own')st.mode='mix';
-  save();refreshList();resetIfIdle();
-  $('saved').textContent=`Gespeichert: ${out.length} Wörter.`;setTimeout(()=>$('saved').textContent='',3000)};
+$('wl').addEventListener('click',e=>{const s=e.target.closest('[data-say]'),sr=e.target.closest('[data-star]');
+  if(sr)toggleStar(sr.dataset.star);
+  if(s){const w=info(s.dataset.say);say([w.w,w.s])}});
 
 /* Eingebaute Wörter: Klassenstufe, Muster und einzelne Wörter ein-/ausschalten */
 function renderBuiltin(){
@@ -815,7 +816,7 @@ $('rate').oninput=e=>{st.rate=+e.target.value;save();$('rateV').textContent=st.r
 $('testV').onclick=()=>say(['Hallo! So klingt die Stimme beim Üben.']);
 
 /* Sicherung: Wörter, Fortschritt, Statistik und Auswahl (Stimme und Tastatur gehören zum Gerät) */
-const backup=()=>JSON.stringify({v:2,own:st.own,prio:st.prio,rw:st.rw,prog:st.prog,stats:st.stats,level:st.level,mode:st.mode,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
+const backup=()=>JSON.stringify({v:2,prio:st.prio,rw:st.rw,prog:st.prog,stats:st.stats,level:st.level,offTags:st.offTags,offWords:st.offWords,per:st.per,ema:st.ema});
 $('copyB').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$('copyMsg').textContent='Kopiert. In eine Notiz oder Nachricht einfügen.'}catch(e){$('restore').value=backup();$('copyMsg').textContent='Kopieren ging nicht – der Text steht unten im Feld.'}};
 $('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
     if(d&&d.v===2)s=fromV2(d);else if(d&&Array.isArray(d.words))s=fromV1(d);else throw 0;
@@ -824,54 +825,75 @@ $('restB').onclick=()=>{try{const d=JSON.parse($('restore').value);let s;
   catch(e){$('restMsg').textContent='Das ist keine gültige Sicherung.'}};
 let armed=false;
 $('resetB').onclick=()=>{if(!armed){armed=true;$('resetB').textContent='Wirklich zurücksetzen?';setTimeout(()=>{armed=false;$('resetB').textContent='Fortschritt zurücksetzen'},4000);return}
-  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';x.done=0});save();ses=null;dropRound();armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. Eigene Wörter, Stempel und Sammlung bleiben.'};
+  st.prog={};st.stats={};st.ema=0.8;st.prio.forEach(x=>{x.streak=0;x.okDay='';if(x.done){x.done=0;x.rest=true}});save();ses=null;dropRound();armed=false;$('resetB').textContent='Fortschritt zurücksetzen';refreshList();renderPractice();$('restMsg').textContent='Zurückgesetzt. «Meine Wörter», Stempel und Sammlung bleiben.'};
 
-/* ---------- Prioritätswörter (Eltern) ---------- */
+/* ---------- Meine Wörter (Eltern): «Jetzt üben» und Vorrat ---------- */
 const fmtDay=ts=>new Date(ts).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'});
+const nWords=n=>n===1?'1 Wort':`${n} Wörter`;
 function renderPrio(){
-  const list=[...st.prio].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.added-b.added);
-  $('pl').innerHTML=list.map(x=>{const p=st.prio.indexOf(x);
-    const status=x.done?`<b class="okc">geschafft</b> am ${fmtDay(x.done)}`:`${x.streak} von ${PRIO_DAYS} Tagen richtig`;
-    return`<li><button class="ic" data-psay="${p}" aria-label="${esc(x.w)} anhören">${SPK}</button><span class="w">${esc(x.w)}<small>${status} · seit ${fmtDay(x.added)}${x.note?` · ${esc(x.note)}`:''}</small></span><button class="ic" data-pdel="${p}" aria-label="${esc(x.w)} aus den Prioritätswörtern löschen">${DEL}</button></li>`}).join('')
-    ||'<li class="small">Noch keine Prioritätswörter.</li>'}
-function addPrio(items){let n=0;
+  const all=[...st.prio].sort((a,b)=>a.added-b.added),now=all.filter(isNow),rest=all.filter(x=>!isNow(x));
+  const row=x=>{const p=st.prog[x.w];
+    const status=isNow(x)?`${x.streak} von ${PRIO_DAYS} Tagen`:x.done?`<b class="okc">geschafft</b> am ${fmtDay(x.done)}`
+      :mature(x.w)?'<b class="okc">sitzt</b>':seen(x.w)?`${p.ok}× richtig, ${p.bad}× falsch`:'noch nicht geübt';
+    return`<li><button class="ic" data-psay="${esc(x.w)}" aria-label="${esc(x.w)} anhören">${SPK}</button><span class="w">${esc(x.w)}<small>${status}${x.note?` · ${esc(x.note)}`:''}</small></span>${starBtn(x.w,isNow(x))}<button class="ic" data-pdel="${esc(x.w)}" aria-label="${esc(x.w)} aus meinen Wörtern löschen">${DEL}</button></li>`};
+  $('plH').textContent=`Jetzt üben (${now.length})`;
+  $('pl').innerHTML=now.map(row).join('')||'<li class="small">Gerade keine. Die App wählt die Wörter selbst aus.</li>';
+  const per=Number(st.per)||10;
+  $('plInfo').hidden=now.length<=per;$('plInfo').textContent=`Eine Runde hat zurzeit ${nWords(now.length)} statt ${per}. Sie lässt sich unterbrechen und später fortsetzen.`;
+  $('pAllRest').hidden=now.length<2;
+  $('pRest').hidden=!rest.length;$('prH').textContent=`Vorrat (${rest.length})`;
+  $('pr').innerHTML=rest.map(row).join('')}
+/* Wörter eintragen. Steht ein Wort schon in der Liste, wechselt es dorthin, wo es jetzt eingetragen wurde. */
+function addPrio(items,rest){const c={neu:0,moved:0,same:0};
   for(const it of items){const w=clean(String(it.w||'')).replace(/ß/g,'ss');if(!w)continue;
     const s=clean(String(it.s||'')).replace(/ß/g,'ss'),note=clean(String(it.note||''));const old=prioOf(w);
-    if(old){if(s)old.s=s;if(note)old.note=note;continue}
-    st.prio.push(cleanPrio({w,s,note}));n++}
-  save();return n}
-$('pAdd').onclick=()=>{const n=addPrio([{w:$('pw').value,s:$('ps').value,note:$('pn').value}]);
-  $('pMsg').textContent=n?'Hinzugefügt.':$('pw').value.trim()?'Schon in der Liste – Satz und Notiz aktualisiert.':'Bitte ein Wort eingeben.';
-  if($('pw').value.trim()){$('pw').value=$('ps').value=$('pn').value='';formDirty=false}
-  setTimeout(()=>$('pMsg').textContent='',3000);refreshList();resetIfIdle();$('pw').focus()};
+    if(old){if(s)old.s=s;if(note)old.note=note;c[setNow(old,!rest)?'moved':'same']++;continue}
+    st.prio.push(cleanPrio({w,s,note,rest}));c.neu++}
+  save();return c}
+const addText=(c,rest)=>[c.neu?`${nWords(c.neu)} hinzugefügt`:'',c.moved?`${nWords(c.moved)} ${rest?'in den Vorrat verschoben':'aus dem Vorrat geholt'}`:'',c.same?`${nWords(c.same)} schon in der Liste`:''].filter(Boolean).join(', ')+'.';
+function flash(id,t){$(id).textContent=t;clearTimeout(flash[id]);flash[id]=setTimeout(()=>$(id).textContent='',4000)}
+function addOne(rest){const w=$('pw').value;
+  if(!w.trim()){flash('pMsg','Bitte ein Wort eingeben.');$('pw').focus();return}
+  flash('pMsg',addText(addPrio([{w,s:$('ps').value,note:$('pn').value}],rest),rest));
+  $('pw').value=$('ps').value=$('pn').value='';formDirty=!!$('ta').value.trim();refreshList();resetIfIdle();$('pw').focus()}
+function addMany(rest){
+  const items=$('ta').value.split('\n').map(l=>{const[w,...s]=l.split('|');return{w,s:s.join('|')}}).filter(x=>x.w.trim());
+  if(!items.length){flash('saved','Bitte zuerst Wörter eintragen.');return}
+  flash('saved',addText(addPrio(items,rest),rest));
+  $('ta').value='';formDirty=!!$('pw').value.trim();refreshList();resetIfIdle()}
+$('pAdd').onclick=()=>addOne(false);$('pAddR').onclick=()=>addOne(true);
+$('saveW').onclick=()=>addMany(false);$('saveWR').onclick=()=>addMany(true);
+const moveAll=on=>{st.prio.forEach(x=>setNow(x,on));save();refreshList();resetIfIdle()};
+$('pAllRest').onclick=()=>moveAll(false);$('pAllNow').onclick=()=>moveAll(true);
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pAdd').click()}});
-$('pl').addEventListener('click',e=>{const s=e.target.closest('[data-psay]'),d=e.target.closest('[data-pdel]');
-  if(s){const x=st.prio[+s.dataset.psay];say([x.w,x.s])}
-  if(d){st.prio.splice(+d.dataset.pdel,1);save();refreshList();resetIfIdle()}});
+for(const id of['pl','pr'])$(id).addEventListener('click',e=>{const s=e.target.closest('[data-psay]'),d=e.target.closest('[data-pdel]'),sr=e.target.closest('[data-star]');
+  if(sr)toggleStar(sr.dataset.star);
+  if(s){const x=info(s.dataset.psay);say([x.w,x.s])}
+  if(d){st.prio=st.prio.filter(x=>x.w!==d.dataset.pdel);save();refreshList();resetIfIdle()}});
 
 /* Übertragung: Link «…#prio=CODE» oder nur der Code; der Code ist das Wortpaket in Base64 */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function prioCode(){return b64e(JSON.stringify({p:st.prio.filter(x=>!x.done).map(x=>[x.w,x.s,x.note])}))}
+function prioCode(){return b64e(JSON.stringify({p:st.prio.filter(isNow).map(x=>[x.w,x.s,x.note])}))}
 function parseCode(txt){const m=String(txt).trim().match(/(?:prio=)?([A-Za-z0-9_-]{8,})\s*$/);if(!m)return null;
   try{const d=JSON.parse(b64d(m[1]));if(!Array.isArray(d.p))return null;
     return d.p.filter(a=>Array.isArray(a)&&typeof a[0]==='string').map(a=>({w:a[0],s:a[1]||'',note:a[2]||''}))}catch(e){return null}}
 $('pLink').onclick=async()=>{
-  const items=st.prio.filter(x=>!x.done);if(!items.length){$('pLinkMsg').textContent='Keine offenen Prioritätswörter.';return}
-  const url=location.origin+location.pathname+'#prio='+prioCode(),text=`Prioritätswörter fürs Wörterheft: ${items.map(x=>x.w).join(', ')}`;
+  const items=st.prio.filter(isNow);if(!items.length){$('pLinkMsg').textContent='Unter «Jetzt üben» steht noch kein Wort.';return}
+  const url=location.origin+location.pathname+'#prio='+prioCode(),text=`Wörter fürs Wörterheft: ${items.map(x=>x.w).join(', ')}`;
   try{if(navigator.share){await navigator.share({title:'Mein Wörterheft',text,url});$('pLinkMsg').textContent='Geteilt.';return}}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);$('pLinkMsg').textContent='Link kopiert.'}
   catch(e){$('pImp').value=url;$('pLinkMsg').textContent='Kopieren ging nicht – der Link steht unten im Feld.'}};
 $('pImpB').onclick=()=>{const items=parseCode($('pImp').value);
   if(!items){$('pImpMsg').textContent='Das ist kein gültiger Link oder Code.';return}
-  const n=addPrio(items);$('pImp').value='';formDirty=false;$('pImpMsg').textContent=n?`${n} neue Wörter übernommen.`:'Alle Wörter waren schon in der Liste.';refreshList();resetIfIdle()};
+  const c=addPrio(items);$('pImp').value='';formDirty=false;$('pImpMsg').textContent=addText(c);refreshList();resetIfIdle()};
 /* Link geöffnet: auf der Übungsseite nachfragen */
 function checkImportLink(){const m=location.hash.match(/prio=([A-Za-z0-9_-]+)/);if(!m)return;
   const items=parseCode(m[1]),box=$('impBox');history.replaceState(history.state,'',location.pathname+location.search);
   if(!items||!items.length)return;
-  box.innerHTML=`<h2>Neue Prioritätswörter</h2><p>${items.length} Wörter von einem anderen Gerät: <b>${items.map(x=>esc(x.w)).join(', ')}</b></p><div class="row"><button class="btn pri" id="impYes">Übernehmen</button><button class="btn" id="impNo">Nicht übernehmen</button></div>`;
+  box.innerHTML=`<h2>Neue Wörter zum Üben</h2><p>${nWords(items.length)} von einem anderen Gerät: <b>${items.map(x=>esc(x.w)).join(', ')}</b></p><div class="row"><button class="btn pri" id="impYes">Übernehmen</button><button class="btn" id="impNo">Nicht übernehmen</button></div>`;
   box.hidden=false;
-  $('impYes').onclick=()=>{const n=addPrio(items);box.innerHTML=`<p><b>${n} Wörter übernommen.</b> Sie kommen ab der nächsten Runde zuerst dran.</p>`;setTimeout(()=>box.hidden=true,4000);resetIfIdle()};
+  $('impYes').onclick=()=>{addPrio(items);box.innerHTML=`<p><b>Übernommen.</b> Die Wörter kommen ab der nächsten Runde zuerst dran.</p>`;setTimeout(()=>box.hidden=true,4000);resetIfIdle()};
   $('impNo').onclick=()=>{box.hidden=true}}
 
 /* Elternbereich: leichter Schutz durch Gedrückthalten – kein echtes Schloss */
