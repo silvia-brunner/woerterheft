@@ -28,7 +28,8 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 | `analyse.js` | Fehleranalyse: Muster in Wörtern erkennen (`tagWord`), Fehler Mustern zuordnen (`analyse`), Statistik (`Stats`) |
 | `rules.js` | Regeln nach einem Fehler: `explain(geschrieben, richtig, muster)` gibt 0–2 kurze Erklärungen zum tatsächlichen Fehler |
 | `fsrs.js` | Wiederholungsplan nach FSRS-4.5 (Standardparameter, Ziel 90 %, max. 90 Tage, «sitzt» ab S ≥ 21 Tage **und** an 3 verschiedenen Tagen in Folge auf Anhieb richtig) |
-| `rewards.js` | Stempel, Abzeichen, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
+| `rewards.js` | Stempel, Sterne und Kronen pro Muster, Sammlung, Wochenziel (Mo–So), Belohnung der Eltern |
+| `stamps.js` | Zeichnet die Stempel (SVG): Buchstaben, Rand und Farbe pro Muster. Ein neues Muster braucht hier einen Eintrag in `GLYPH` |
 | `speech.js` | Sprachausgabe: erkennt verschluckte Ansagen, versucht es neu und meldet, wenn es stumm bleibt |
 | `backup.js` | Sicherung als Datei: Inhalt prüfen, nach jeder Runde in einen gewählten Ordner schreiben, alte Dateien löschen |
 | `sw.js` | Service Worker: Seite und `*.json` zuerst aus dem Netz (4 s), sonst Cache; Rest aus dem Cache; Update wartet auf `SKIP_WAITING` |
@@ -50,7 +51,7 @@ Kein Build-Schritt, kein Framework. Alles statische Dateien.
 { v:2, prio:[{w,s,note,added,streak,okDay,done,rest}],  // «Meine Wörter»: «Jetzt üben», ausser done (geschafft) oder rest (Vorrat)
   prog:{ Wort:{ok,bad,last,wrongs?,s,d,due,run,day} },  // s/d/due = FSRS, run/day = richtige Tage in Folge
   stats:{ muster:{a,b,n,err,ex} },                  // analyse.js
-  rw:{stamps,coll,badges,better,worst,weeks,days,goal,seenParent,reward},
+  rw:{stamps,coll,stars,badges,sure,weeks,days,goal,seenParent,reward},   // stars: 1–3 pro Muster, badges: Kronen, sure: sichere Tage bis zur Krone
   level:1|2|3|null, offTags, offWords, per, ema,
   rate, voice, kbd, guard, open }                   // diese Zeile: pro Gerät, nicht in der Sicherung; open = offene Abschnitte im Elternbereich
 ```
@@ -75,7 +76,7 @@ Bewertung beim ersten Versuch: falsch → Again, richtig mit «Langsam» oder �
 
 ## Testen
 
-- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 190/190 grün (37 Analyse, 53 Regeln, 31 FSRS, 26 Belohnungen, 13 Sprachausgabe, 30 Sicherung).
+- **Node ist lokal nicht installiert.** Die Tests laufen lokal im Browser (`tests/index.html`), unter Node erst in der CI. Stand: 206/206 grün (37 Analyse, 53 Regeln, 31 FSRS, 42 Belohnungen, 13 Sprachausgabe, 30 Sicherung).
 - **Lokaler Server:** Das Vorschau-Werkzeug (`preview_start` mit `.claude/launch.json`) sucht seit der Umbenennung noch im alten Ordner `diktator`. Darum diesen Server starten:
   ```bash
   cd /Users/silvia/checkouts/woerterheft && python3 -m http.server 8002
